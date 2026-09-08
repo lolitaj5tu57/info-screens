@@ -1,11 +1,9 @@
-
-
 function createCar(number) {
     return {
-        number
+        number,
     };
 }
 
 module.exports = {
-    createCar
+    createCar,
 };
