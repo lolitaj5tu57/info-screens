@@ -1,20 +1,21 @@
 const { RACE_DURATION } = require("../config/config");
+const { raceState } = require("../state/race-state");
 
-function startTimer(session, onTick) {
-    session.timeRemaining = RACE_DURATION;
+function startTimer(onTick) {
+    raceState.timer = RACE_DURATION;
     const startedAt = Date.now(); // save the exact time the race started
 
     const interval = setInterval(() => {
         // check the real time instead of just counting down,
         // so small delays never make the number wrong
         const elapsed = Date.now() - startedAt;
-        session.timeRemaining = Math.max(RACE_DURATION - elapsed, 0);
+        raceState.timer = Math.max(RACE_DURATION - elapsed, 0);
 
         if (onTick) {
-            onTick(session.timeRemaining);
+            onTick(raceState.timer);
         }
 
-        if (session.timeRemaining <= 0) {
+        if (raceState.timer <= 0) {
             clearInterval(interval); // stop checking the time; this does NOT end the race
         }
     }, 1000);
