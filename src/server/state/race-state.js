@@ -13,6 +13,7 @@ const RACE_MODES = {
 
 const raceState = {
     session: null,
+    sessionState: null,
     mode: null,
     timer: 0
 }
@@ -73,10 +74,10 @@ function changeRaceMode(toMode) {
 }
 
 function changeSessionState(toState) {
-    if (!validateSessionTransition(raceState.session, toState)) {
+    if (!validateSessionTransition(raceState.sessionState, toState)) {
         return false;
     }
-    raceState.session = toState;
+    raceState.sessionState = toState;
     return true;
 }
 
