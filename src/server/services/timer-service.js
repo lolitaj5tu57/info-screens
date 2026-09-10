@@ -1,5 +1,9 @@
 const { RACE_DURATION } = require("../config/config");
-const { raceState } = require("../state/race-state");
+const {
+    raceState,
+    changeSessionState,
+    SESSION_STATES,
+} = require("../state/race-state");
 
 function startTimer(onTick) {
     raceState.timer = RACE_DURATION;
@@ -16,7 +20,8 @@ function startTimer(onTick) {
         }
 
         if (raceState.timer <= 0) {
-            clearInterval(interval); // stop checking the time; this does NOT end the race
+            clearInterval(interval); // stop checking the time
+            changeSessionState(SESSION_STATES.FINISHED); // now this DOES end the race
         }
     }, 1000);
 
