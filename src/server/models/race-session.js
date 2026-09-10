@@ -7,7 +7,6 @@ function createRaceSession() {
         cars: [],
         laps: [],
         lastCrossingTime: {},
-        timeRemaining: null,
     };
 }
 
