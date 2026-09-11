@@ -1,8 +1,10 @@
 const {Server} = require("socket.io");
 const { setupSocketEvents } = require('./events');
-const {authenticateReceptionist} = require("./authentication");
-const {authenticateObserver} = require("./authentication");
-const {authenticateSafety} = require("./authentication");
+const {
+    authenticateReceptionist,
+    authenticateObserver,
+    authenticateSafety
+} = require("./authentication");
 
 function setupSocketServer(server) {
     const io = new Server(server);
@@ -30,7 +32,9 @@ function setupSocketServer(server) {
             } else {
                 return next(new Error('Invalid key'));
             }
-        } else {
+        } else if (role === 'display') {
+            next();
+       } else {
             return next(new Error('Invalid role'));
         }
     });
