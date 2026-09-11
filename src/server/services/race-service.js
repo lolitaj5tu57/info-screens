@@ -9,13 +9,18 @@ const {
 const upcomingSessions = [];
 
 function createSession() {
-  const session = createRaceSession();
-  upcomingSessions.push(session);
-  return session;
+    const session = createRaceSession();
+    upcomingSessions.push(session);
+    if (raceState.session === null) {
+        setCurrentSession();
+    }
+    return session;
 }
 
-function removeSession(session) {
-    const index = upcomingSessions.indexOf(session);
+function removeSession(sessionId) {
+    const index = upcomingSessions.findIndex(
+        session => session.id === sessionId
+    );
     if (index === -1) {
         return false;
     }
@@ -28,7 +33,7 @@ function setCurrentSession() {
         return false;
     }
     const upcomingSession = upcomingSessions[0];
-    removeSession(upcomingSession);
+    removeSession(upcomingSession.id);
     raceState.session = upcomingSession;
     raceState.sessionState = SESSION_STATES.UPCOMING;
     return true;
@@ -42,6 +47,7 @@ function startSession() {
         return false;
     }
     raceState.mode = RACE_MODES.SAFE;
+    raceState.session.status = SESSION_STATES.ACTIVE;
     return true;
 }
 
@@ -65,6 +71,7 @@ function endSession() {
     if (!changeSessionState(SESSION_STATES.FINISHED)) {
         return false;
     }
+    raceState.session.status = SESSION_STATES.FINISHED;
     return true;
 }
 
@@ -78,6 +85,18 @@ function changeMode(toMode) {
     return true;
 }
 
+function getSessions() {
+    return upcomingSessions;
+}
+
+function getSession(sessionId) {
+    return upcomingSessions.find(session => session.id === sessionId);
+}
+
+function getCurrentSession() {
+    return raceState.session;
+}
+
 module.exports = {
     createSession,
     removeSession,
@@ -85,5 +104,8 @@ module.exports = {
     startSession,
     finishSession,
     endSession,
-    changeMode
+    changeMode,
+    getSessions,
+    getSession,
+    getCurrentSession
 }
