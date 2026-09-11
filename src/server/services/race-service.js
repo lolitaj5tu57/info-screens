@@ -43,6 +43,11 @@ function startSession() {
     if (raceState.session === null) {
         return false;
     }
+    if (raceState.sessionState === SESSION_STATES.FINISHED) {
+        if (!setCurrentSession()) {
+            return false;
+        }
+    }
     if (!changeSessionState(SESSION_STATES.ACTIVE)) {
         return false;
     }
