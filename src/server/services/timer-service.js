@@ -1,17 +1,15 @@
 const { RACE_DURATION } = require("../config/config");
 const {
     raceState,
-    changeSessionState,
-    SESSION_STATES,
+    changeRaceMode,
+    RACE_MODES,
 } = require("../state/race-state");
 
 function startTimer(onTick) {
     raceState.timer = RACE_DURATION;
-    const startedAt = Date.now(); // save the exact time the race started
+    const startedAt = Date.now();
 
     const interval = setInterval(() => {
-        // check the real time instead of just counting down,
-        // so small delays never make the number wrong
         const elapsed = Date.now() - startedAt;
         raceState.timer = Math.max(RACE_DURATION - elapsed, 0);
 
@@ -20,8 +18,8 @@ function startTimer(onTick) {
         }
 
         if (raceState.timer <= 0) {
-            clearInterval(interval); // stop checking the time
-            changeSessionState(SESSION_STATES.FINISHED); // now this DOES end the race
+            clearInterval(interval);
+            changeRaceMode(RACE_MODES.FINISH); // bandeira quadriculada; a sessão continua Active até o Safety Official encerrar
         }
     }, 1000);
 
