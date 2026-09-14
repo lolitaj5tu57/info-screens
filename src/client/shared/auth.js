@@ -1,7 +1,8 @@
 import { connectSocket } from './socket.js';
 
 // Asks the employee for their access key, tries to connect with it, and
-// keeps re-asking until the server accepts the key (or the user gives up).
+// keeps re-asking until the server accepts the key. Cancelling the
+// prompt is treated as a wrong key and just prompts again.
 // role must be one of: 'receptionist', 'observer', 'safety'.
 export function authenticate(role, onSuccess) {
     const key = prompt('Enter your access key:');
