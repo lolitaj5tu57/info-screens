@@ -1,0 +1,58 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: #111;
+    color: #fff;
+}
+
+.tracker {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100vh;
+    padding: 12px;
+}
+
+.status {
+    margin: 0;
+    font-size: 20px;
+    text-align: center;
+    color: #ccc;
+}
+
+.buttons {
+    --columns: 4;
+
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(var(--columns), 1fr);
+    grid-auto-rows: 1fr;
+    gap: 12px;
+}
+
+.car-button {
+    font-family: inherit;
+    font-size: clamp(48px, 12vmin, 140px);
+    font-weight: 500;
+    color: #fff;
+    background: #1e6fd9;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.car-button:active {
+    background: #17539f;
+}
+
+.car-button:disabled {
+    background: #333;
+    color: #777;
+    cursor: not-allowed;
+}
