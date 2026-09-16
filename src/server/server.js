@@ -1,8 +1,10 @@
 const express = require('express');
 const { setupSocketServer } = require('./socket/socket-server');
+const { setupRoutes } = require('./routes/routes');
 const http = require('http');
 const app = express();
 app.use(express.static('src/client'));
+setupRoutes(app);
 const server = http.createServer(app);
 const { PORT } = require('./config/config');
 setupSocketServer(server);
