@@ -1,0 +1,149 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: #f4f5f7;
+    color: #1a1a1a;
+}
+
+.front-desk {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 500;
+}
+
+button {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 8px 14px;
+    border: 1px solid #c9ccd1;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+    border-color: #8a9099;
+}
+
+button:disabled {
+    opacity: 50%;
+    cursor: not-allowed;
+}
+
+.primary {
+    border-color: #1e6fd9;
+    background: #1e6fd9;
+    color: #fff;
+}
+
+.error {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #fdecea;
+    color: #8c1d18;
+}
+
+.sessions {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.session {
+    padding: 16px;
+    border: 1px solid #e1e3e6;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.session-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.session-header h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.status {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #eef1f4;
+    color: #495057;
+    font-size: 12px;
+}
+
+.drivers {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+}
+
+.driver {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #f8f9fa;
+}
+
+.car {
+    display: grid;
+    place-items: center;
+    min-width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #1e6fd9;
+    color: #fff;
+    font-weight: 500;
+}
+
+.name {
+    flex: 1;
+}
+
+.add-driver {
+    display: flex;
+    gap: 8px;
+}
+
+.add-driver input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid #c9ccd1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.empty {
+    color: #6c757d;
+}
