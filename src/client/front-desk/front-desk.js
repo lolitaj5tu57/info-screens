@@ -1,0 +1,170 @@
+import { authenticate } from "../shared/auth.js";
+
+const MAX_DRIVERS = 8;
+
+const sessionsElement = document.getElementById("sessions");
+const errorElement = document.getElementById("error");
+const addSessionButton = document.getElementById("add-session");
+
+let socket = null;
+let sessions = [];
+let errorTimer = null;
+
+function showError(message) {
+    errorElement.textContent = message;
+    errorElement.hidden = false;
+    clearTimeout(errorTimer);
+    errorTimer = setTimeout(() => {
+        errorElement.hidden = true;
+    }, 4000);
+}
+
+function createDriverRow(session, driver) {
+    const row = document.createElement("li");
+    row.className = "driver";
+
+    const car = document.createElement("span");
+    car.className = "car";
+    car.textContent = driver.carNumber;
+
+    const name = document.createElement("span");
+    name.className = "name";
+    name.textContent = driver.name;
+
+    const rename = document.createElement("button");
+    rename.textContent = "Rename";
+    rename.addEventListener("click", () => {
+        const newName = prompt(`New name for ${driver.name}:`, driver.name);
+        if (newName && newName.trim() && newName.trim() !== driver.name) {
+            socket.emit("driver:edit", {
+                sessionId: session.id,
+                currentName: driver.name,
+                newName: newName.trim(),
+            });
+        }
+    });
+
+    const remove = document.createElement("button");
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => {
+        socket.emit("driver:remove", {
+            sessionId: session.id,
+            name: driver.name,
+        });
+    });
+
+    row.append(car, name, rename, remove);
+    return row;
+}
+
+function createSessionCard(session, index) {
+    const card = document.createElement("section");
+    card.className = "session";
+
+    const header = document.createElement("header");
+    header.className = "session-header";
+
+    const title = document.createElement("h2");
+    title.textContent = `Session ${index + 1}`;
+
+    const status = document.createElement("span");
+    status.className = "status";
+    status.textContent = session.status;
+
+    const removeSession = document.createElement("button");
+    removeSession.textContent = "Remove session";
+    removeSession.addEventListener("click", () => {
+        socket.emit("session:remove", { sessionId: session.id });
+    });
+
+    header.append(title, status, removeSession);
+
+    const drivers = document.createElement("ul");
+    drivers.className = "drivers";
+    for (const driver of session.drivers) {
+        drivers.append(createDriverRow(session, driver));
+    }
+
+    const form = document.createElement("form");
+    form.className = "add-driver";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.placeholder = "Driver name";
+    input.dataset.sessionId = session.id;
+
+    const submit = document.createElement("button");
+    submit.type = "submit";
+    submit.textContent = "Add driver";
+
+    if (session.drivers.length >= MAX_DRIVERS) {
+        input.disabled = true;
+        submit.disabled = true;
+        input.placeholder = "Session full";
+    }
+
+    form.append(input, submit);
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = input.value.trim();
+        if (!name) {
+            showError("Enter a driver name first");
+            return;
+        }
+        socket.emit("driver:add", { sessionId: session.id, name });
+        input.value = "";
+    });
+
+    card.append(header, drivers, form);
+    return card;
+}
+
+function render() {
+    // A broadcast can arrive mid-typing, so carry the focused input's value
+    // and focus across the rebuild.
+    const active = document.activeElement;
+    const focusedSessionId =
+        active && active.tagName === "INPUT" ? active.dataset.sessionId : null;
+    const focusedValue = focusedSessionId ? active.value : null;
+
+    sessionsElement.replaceChildren();
+
+    if (sessions.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "No race sessions yet.";
+        sessionsElement.append(empty);
+        return;
+    }
+
+    sessions.forEach((session, index) => {
+        sessionsElement.append(createSessionCard(session, index));
+    });
+
+    if (focusedSessionId) {
+        const input = sessionsElement.querySelector(
+            `input[data-session-id="${focusedSessionId}"]`,
+        );
+        if (input) {
+            input.value = focusedValue;
+            input.focus();
+        }
+    }
+}
+
+authenticate("receptionist", (connectedSocket) => {
+    socket = connectedSocket;
+
+    addSessionButton.addEventListener("click", () => {
+        socket.emit("session:create");
+    });
+
+    socket.on("sessions:update", (payload) => {
+        sessions = payload.sessions;
+        render();
+    });
+
+    socket.on("command:error", ({ message }) => {
+        showError(message);
+    });
+});
