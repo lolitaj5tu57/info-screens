@@ -39,13 +39,13 @@ button {
     cursor: pointer;
 }
 
-button:hover:not(:disabled) {
-    border-color: #8a9099;
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
-button:disabled {
-    opacity: 50%;
-    cursor: not-allowed;
+button:hover:not(:disabled) {
+    border-color: #8a9099;
 }
 
 .primary {
