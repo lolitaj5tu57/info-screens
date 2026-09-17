@@ -11,6 +11,8 @@ document.addEventListener("DOMContentLoaded", () => {
         raceModeElement.classList.add("race-mode");
         const timerElement = document.createElement("div");
         timerElement.classList.add("timer");
+        const errorElement = document.createElement("div");
+        errorElement.classList.add("command-error");
         const safeButton = document.createElement("button");
         safeButton.textContent = "Safe";
         safeButton.classList.add("race-control-button");
@@ -40,6 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
             finishButton,
             startButton,
             endSessionButton,
+            errorElement,
         );
         document.body.appendChild(container);
 
@@ -130,5 +133,9 @@ document.addEventListener("DOMContentLoaded", () => {
             socket.emit("race:end-session");
 
         })
+
+        socket.on("command:error", ({ message }) => {
+            errorElement.textContent = message;
+        });
     });
 });

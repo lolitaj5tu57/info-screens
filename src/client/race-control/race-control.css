@@ -45,3 +45,10 @@ body {
     opacity: 0.4;
     cursor: not-allowed;
 }
+
+.command-error {
+    margin: 15px 0;
+    min-height: 24px;
+    font-size: 16px;
+    font-weight: bold;
+}
