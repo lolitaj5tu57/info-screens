@@ -1,0 +1,35 @@
+body {
+    margin: 0;
+    height: 100vh;
+    font-family: sans-serif;
+    background: #333;
+}
+
+#flag {
+    height: 100%;
+    width: 100%;
+}
+
+.flag-safe {
+    background: #1a8a3c;
+}
+
+.flag-hazard {
+    background: #f0c000;
+}
+
+.flag-danger {
+    background: #c0272d;
+}
+
+.flag-finish {
+    background-image: repeating-conic-gradient(#000 0% 25%, #fff 0% 50%);
+    background-size: 60px 60px;
+}
+
+#fullscreen-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1;
+}
