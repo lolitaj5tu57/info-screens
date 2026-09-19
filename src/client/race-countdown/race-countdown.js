@@ -4,7 +4,7 @@ import { setupFullscreenButton } from '../shared/fullscreen.js';
 
 setupFullscreenButton('fullscreen-btn');
 
-const socket = connectSocket('display');
+const socket = connectSocket('display', null);
 const timerEl = document.getElementById('timer');
 
 socket.on('timer:update', ({ remaining }) => {
