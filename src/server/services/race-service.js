@@ -85,6 +85,11 @@ function endSession() {
         return false;
     }
     raceState.session.status = SESSION_STATES.FINISHED;
+
+    if (!changeRaceMode(RACE_MODES.DANGER)) {
+        return false;
+    }
+
     return true;
 }
 

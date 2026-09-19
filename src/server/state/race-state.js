@@ -43,6 +43,9 @@ const validRaceModeTransitions = {
         RACE_MODES.HAZARD,
         RACE_MODES.FINISH,
     ],
+    [RACE_MODES.FINISH]: [
+        RACE_MODES.DANGER,
+    ]
 };
 
 function validateSessionTransition(fromState, toState) {
