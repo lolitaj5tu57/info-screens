@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Front Desk</title>
+        <link rel="stylesheet" href="/front-desk/front-desk.css" />
+    </head>
+    <body>
+        <main class="front-desk">
+            <header class="toolbar">
+                <h1>Front Desk</h1>
+                <button id="add-session" class="primary">
+                    Add race session
+                </button>
+            </header>
+            <p id="error" class="error" hidden></p>
+            <div id="sessions" class="sessions"></div>
+        </main>
+        <script src="/socket.io/socket.io.js"></script>
+        <script type="module" src="/front-desk/front-desk.js"></script>
+    </body>
+</html>
