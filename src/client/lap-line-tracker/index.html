@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Lap-line Tracker</title>
+        <link rel="stylesheet" href="/lap-line-tracker/lap-line-tracker.css" />
+    </head>
+    <body>
+        <main class="tracker">
+            <p id="status" class="status">Connecting…</p>
+            <div id="buttons" class="buttons"></div>
+        </main>
+        <script src="/socket.io/socket.io.js"></script>
+        <script
+            type="module"
+            src="/lap-line-tracker/lap-line-tracker.js"
+        ></script>
+    </body>
+</html>
