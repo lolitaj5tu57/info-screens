@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Leader Board</title>
+        <link rel="stylesheet" href="/leader-board/leader-board.css" />
+    </head>
+    <body>
+        <main class="leader-board">
+            <header class="board-header">
+                <div class="flag">
+                    <span id="flag-swatch" class="flag-swatch"></span>
+                    <span id="flag-label" class="flag-label">Waiting</span>
+                </div>
+                <h1>Leader Board</h1>
+                <span id="timer" class="timer">--:--</span>
+            </header>
+
+            <table id="board" class="board">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Car</th>
+                        <th>Driver</th>
+                        <th>Fastest lap</th>
+                        <th>Lap</th>
+                    </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+            </table>
+
+            <p id="empty" class="empty" hidden>
+                Waiting for the next race session
+            </p>
+
+            <button id="fullscreen" class="fullscreen">Full screen</button>
+        </main>
+        <script src="/socket.io/socket.io.js"></script>
+        <script type="module" src="/leader-board/leader-board.js"></script>
+    </body>
+</html>
