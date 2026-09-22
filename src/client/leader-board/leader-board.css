@@ -1,0 +1,133 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: #0d0d10;
+    color: #fff;
+}
+
+.leader-board {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 2vh, 28px);
+    height: 100vh;
+    padding: clamp(16px, 3vh, 40px);
+}
+
+.board-header {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.board-header h1 {
+    flex: 1;
+    margin: 0;
+    font-size: clamp(24px, 4vh, 56px);
+    font-weight: 500;
+    text-align: center;
+}
+
+.flag {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.flag-swatch {
+    width: clamp(24px, 4vh, 56px);
+    height: clamp(24px, 4vh, 56px);
+    border-radius: 8px;
+    background: #3a3a42;
+}
+
+.flag-safe {
+    background: #16a34a;
+}
+
+.flag-hazard {
+    background: #eab308;
+}
+
+.flag-danger {
+    background: #dc2626;
+}
+
+.flag-finish {
+    background: repeating-conic-gradient(#fff 0% 25%, #111 0% 50%) 0 0 / 50% 50%;
+}
+
+.flag-label {
+    color: #c9ccd4;
+    font-size: clamp(16px, 2.4vh, 32px);
+}
+
+.timer {
+    font-size: clamp(28px, 5vh, 72px);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.board {
+    flex: 1;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: clamp(16px, 3vh, 40px);
+}
+
+.board th {
+    padding-bottom: 8px;
+    color: #9aa0ac;
+    font-size: clamp(12px, 1.8vh, 24px);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.board td {
+    padding: clamp(6px, 1.2vh, 18px) 12px;
+    border-top: 1px solid #23232b;
+}
+
+.position {
+    width: 1%;
+    color: #9aa0ac;
+}
+
+.car {
+    color: #5b9dfb;
+    font-weight: 500;
+}
+
+.driver {
+    width: 40%;
+}
+
+.lap-time,
+.lap {
+    font-variant-numeric: tabular-nums;
+}
+
+.empty {
+    margin: clamp(24px, 6vh, 80px) 0;
+    color: #9aa0ac;
+    font-size: clamp(18px, 3vh, 40px);
+    text-align: center;
+}
+
+.fullscreen {
+    align-self: flex-end;
+    margin-top: auto;
+    padding: 8px 16px;
+    border: 1px solid #3a3a42;
+    border-radius: 8px;
+    background: transparent;
+    color: #c9ccd4;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
