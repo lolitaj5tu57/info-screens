@@ -42,7 +42,7 @@ const validRaceModeTransitions = {
         RACE_MODES.SAFE,
         RACE_MODES.HAZARD,
         RACE_MODES.FINISH,
-    ],
+    ]
 };
 
 function validateSessionTransition(fromState, toState) {
