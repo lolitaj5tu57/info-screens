@@ -13,6 +13,7 @@ body {
 #timer {
     font-size: 15vw;
     font-weight: bold;
+    font-variant-numeric: tabular-nums;
 }
 
 #fullscreen-btn {
