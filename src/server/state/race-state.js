@@ -42,9 +42,6 @@ const validRaceModeTransitions = {
         RACE_MODES.SAFE,
         RACE_MODES.HAZARD,
         RACE_MODES.FINISH,
-    ],
-    [RACE_MODES.FINISH]: [
-        RACE_MODES.DANGER,
     ]
 };
 

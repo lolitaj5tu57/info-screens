@@ -85,16 +85,15 @@ function endSession() {
         return false;
     }
     raceState.session.status = SESSION_STATES.FINISHED;
-
-    if (!changeRaceMode(RACE_MODES.DANGER)) {
-        return false;
-    }
-
+    raceState.mode = RACE_MODES.DANGER;
     return true;
 }
 
 function changeMode(toMode) {
     if (raceState.session === null) {
+        return false;
+    }
+    if (raceState.session.status !== SESSION_STATES.ACTIVE) {
         return false;
     }
     if (!changeRaceMode(toMode)) {
