@@ -31,6 +31,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const endSessionButton = document.createElement("button");
         endSessionButton.textContent = "End Session";
         endSessionButton.classList.add("race-control-button");
+        startButton.disabled = true;
+        safeButton.disabled = true;
+        hazardButton.disabled = true;
+        dangerButton.disabled = true;
+        finishButton.disabled = true;
+        endSessionButton.disabled = true;
+        const driversContainer = document.createElement("div");
+        driversContainer.classList.add("drivers");
 
         container.append(
             sessionStateElement,
@@ -43,6 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
             startButton,
             endSessionButton,
             errorElement,
+            driversContainer
         );
         document.body.appendChild(container);
 
@@ -95,7 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (sessionState === "Finished") {
-                startButton.disabled = true;
+                startButton.disabled = false;
                 safeButton.disabled = true;
                 hazardButton.disabled = true;
                 dangerButton.disabled = true;
@@ -136,6 +145,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
         socket.on("command:error", ({ message }) => {
             errorElement.textContent = message;
+        });
+
+        socket.on("sessions:update", ({ sessions }) => {
+            let upcomingSession = null;
+            for (const session of sessions) {
+                if (session.status === "Upcoming") {
+                    upcomingSession = session;
+                    break;
+                }
+            }
+            if (upcomingSession !== null) {
+                driversContainer.textContent = "";
+                for (const driver of upcomingSession.drivers) {
+                    const driverElement = document.createElement("div");
+                    driverElement.textContent =
+                        `${driver.name} — Car ${driver.carNumber}`;
+                    driversContainer.appendChild(driverElement);
+                }
+            } else {
+                driversContainer.textContent = "";
+            }
         });
     });
 });
