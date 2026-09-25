@@ -27,16 +27,17 @@ test("counts down and reports the remaining time every second", () => {
     assert.strictEqual(raceState.timer, 58000);
 });
 
-test("finishes the race when the timer reaches zero", () => {
+test("reports the final tick with the race already in Finish mode", () => {
     mock.timers.enable({ apis: ["setInterval", "Date"] });
     raceState.mode = RACE_MODES.SAFE;
     const ticks = [];
 
-    startTimer((remaining) => ticks.push(remaining));
+    startTimer((remaining) => ticks.push({ remaining, mode: raceState.mode }));
     mock.timers.tick(60000);
 
+    const zeroTick = ticks.find((tick) => tick.remaining === 0);
+    assert.ok(zeroTick);
+    assert.strictEqual(zeroTick.mode, RACE_MODES.FINISH);
     assert.strictEqual(raceState.timer, 0);
     assert.strictEqual(raceState.mode, RACE_MODES.FINISH);
-
-    assert.strictEqual(ticks.at(-1), 0);
 });
