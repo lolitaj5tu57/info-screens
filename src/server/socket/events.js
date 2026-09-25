@@ -127,6 +127,7 @@ function setupSocketEvents(io) {
 
         register(socket, "session:create", () => {
             raceService.createSession();
+            broadcastRaceState(io);
             broadcastSessions(io);
             broadcastLeaderboard(io);
         });

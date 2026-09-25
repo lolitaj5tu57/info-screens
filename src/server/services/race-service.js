@@ -6,11 +6,11 @@ const {
     changeSessionState,
     changeRaceMode
 } = require("../state/race-state");
-const upcomingSessions = [];
+const sessions = [];
 
 function createSession() {
     const session = createRaceSession();
-    upcomingSessions.push(session);
+    sessions.push(session);
     if (raceState.session === null) {
         setCurrentSession();
     }
@@ -18,23 +18,31 @@ function createSession() {
 }
 
 function removeSession(sessionId) {
-    const index = upcomingSessions.findIndex(
+    const index = sessions.findIndex(
         session => session.id === sessionId
     );
-    if (index === -1) {
+    if (index === -1 || raceState.session?.id === sessionId) {
         return false;
     }
-    upcomingSessions.splice(index, 1);
+    sessions.splice(index, 1);
     return true;
 }
 
 function setCurrentSession() {
-    if (upcomingSessions.length === 0) {
+    if (sessions.length === 0) {
         return false;
     }
-    const upcomingSession = upcomingSessions[0];
-    removeSession(upcomingSession.id);
-    raceState.session = upcomingSession;
+    if (raceState.session === null) {
+        raceState.session = sessions[0];
+    } else {
+        const currentIndex = sessions.findIndex(
+            session => session.id === raceState.session.id
+        );
+        if (currentIndex === -1 || currentIndex + 1 >= sessions.length) {
+            return false;
+        }
+        raceState.session = sessions[currentIndex + 1];
+    }
     raceState.sessionState = SESSION_STATES.UPCOMING;
     return true;
 }
@@ -77,11 +85,15 @@ function endSession() {
         return false;
     }
     raceState.session.status = SESSION_STATES.FINISHED;
+    raceState.mode = RACE_MODES.DANGER;
     return true;
 }
 
 function changeMode(toMode) {
     if (raceState.session === null) {
+        return false;
+    }
+    if (raceState.session.status !== SESSION_STATES.ACTIVE) {
         return false;
     }
     if (!changeRaceMode(toMode)) {
@@ -91,11 +103,13 @@ function changeMode(toMode) {
 }
 
 function getSessions() {
-    return upcomingSessions;
+    return sessions.filter(
+        session => session.status !== SESSION_STATES.FINISHED
+    );
 }
 
 function getSession(sessionId) {
-    return upcomingSessions.find(session => session.id === sessionId);
+    return sessions.find(session => session.id === sessionId);
 }
 
 function getCurrentSession() {
