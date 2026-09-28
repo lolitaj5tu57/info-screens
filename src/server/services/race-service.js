@@ -116,6 +116,10 @@ function getCurrentSession() {
     return raceState.session;
 }
 
+function resetSessions() {
+    sessions.length = 0;
+}
+
 module.exports = {
     createSession,
     removeSession,
@@ -126,5 +130,6 @@ module.exports = {
     changeMode,
     getSessions,
     getSession,
-    getCurrentSession
+    getCurrentSession,
+    resetSessions,
 }
