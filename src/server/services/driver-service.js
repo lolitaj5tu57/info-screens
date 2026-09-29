@@ -3,7 +3,7 @@ const { assignCar } = require("./car-service");
 
 const MAX_DRIVERS = 8;
 
-function addDriver(session, name) {
+function addDriver(session, name, carNumber) {
     if (session.drivers.length >= MAX_DRIVERS) {
         throw new Error(
             "Race session already has the maximum number of drivers",
@@ -15,7 +15,7 @@ function addDriver(session, name) {
         );
     }
 
-    const car = assignCar(session);
+    const car = assignCar(session, carNumber);
     const driver = createDriver(name, car.number);
     session.drivers.push(driver);
     return driver;
