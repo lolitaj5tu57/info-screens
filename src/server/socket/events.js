@@ -1,6 +1,3 @@
-register(socket, "driver:add", ({ sessionId, name, carNumber }) => {
-    driverService.addDriver(requireSession(sessionId), name, carNumber);
-    
 const driverService = require("../services/driver-service");
 const lapService = require("../services/lap-service");
 const raceService = require("../services/race-service");
@@ -142,8 +139,8 @@ function setupSocketEvents(io) {
             broadcastSessions(io);
         });
 
-        register(socket, "driver:add", ({ sessionId, name }) => {
-            driverService.addDriver(requireSession(sessionId), name);
+        register(socket, "driver:add", ({ sessionId, name, carNumber }) => {
+            driverService.addDriver(requireSession(sessionId), name, carNumber);
             broadcastSessions(io);
             broadcastLeaderboard(io);
         });
