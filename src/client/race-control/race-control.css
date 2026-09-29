@@ -1,0 +1,84 @@
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    background-color: #f2f2f2;
+}
+
+.race-control {
+    width: 600px;
+    padding: 30px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    text-align: center;
+}
+
+.session-state,
+.race-mode {
+    margin: 10px 0;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.timer {
+    margin: 25px 0;
+    font-size: 64px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+}
+
+.race-control-button {
+    margin: 6px;
+    padding: 12px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.race-control-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Command errors */
+
+.command-error {
+    margin: 15px 0;
+    min-height: 24px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+/* Upcoming race */
+
+.upcoming-race {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #ddd;
+}
+
+.upcoming-race-title {
+    margin: 0 0 15px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.drivers {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.drivers div {
+    padding: 10px 15px;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 6px;
+    background-color: #f2f2f2;
+}
