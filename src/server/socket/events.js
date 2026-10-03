@@ -3,6 +3,9 @@ const lapService = require("../services/lap-service");
 const raceService = require("../services/race-service");
 const timerService = require("../services/timer-service");
 const { raceState, RACE_MODES } = require("../state/race-state");
+const { PERSIST } = require("../config/config");
+const storage = require("../storage/storage-service");
+const persistence = require("../storage/persistence");
 
 const COMMAND_ROLES = {
     "session:create": "receptionist",
@@ -17,6 +20,9 @@ const COMMAND_ROLES = {
 };
 
 let timerInterval = null;
+// When the running race timer reaches zero, as a timestamp. Saved to disk so
+// the countdown can continue after a restart.
+let raceEndsAt = null;
 
 function toSessionPayload(session) {
     return {
@@ -99,6 +105,52 @@ function stopTimer() {
         clearInterval(timerInterval);
         timerInterval = null;
     }
+    raceEndsAt = null;
+}
+
+function persist() {
+    if (!PERSIST) {
+        return;
+    }
+    try {
+        storage.saveState(persistence.createSnapshot(raceEndsAt));
+    } catch (error) {
+        console.error(`Could not save race state: ${error.message}`);
+    }
+}
+
+function startRaceTimer(io, duration) {
+    stopTimer();
+    timerInterval = timerService.startTimer((remaining) => {
+        io.emit("timer:update", { remaining });
+        if (remaining <= 0) {
+            timerInterval = null;
+            raceEndsAt = null;
+            broadcastRaceState(io);
+            persist();
+        }
+    }, duration);
+    raceEndsAt = Date.now() + raceState.timer;
+}
+
+function restoreSavedState(io) {
+    if (!PERSIST) {
+        return;
+    }
+    const snapshot = storage.loadState();
+    if (!snapshot) {
+        return;
+    }
+    if (snapshot.version !== persistence.SNAPSHOT_VERSION) {
+        console.warn("Ignoring saved race state from an unknown version");
+        return;
+    }
+
+    const remaining = persistence.applySnapshot(snapshot);
+    if (remaining > 0) {
+        startRaceTimer(io, remaining);
+    }
+    console.log("Restored saved race state");
 }
 
 function register(socket, event, handler) {
@@ -114,11 +166,15 @@ function register(socket, event, handler) {
             handler(payload || {});
         } catch (error) {
             socket.emit("command:error", { message: error.message });
+            return;
         }
+        persist();
     });
 }
 
 function setupSocketEvents(io) {
+    restoreSavedState(io);
+
     io.on("connection", (socket) => {
         socket.emit("race:state", raceStatePayload());
         socket.emit("sessions:update", sessionsPayload());
@@ -170,13 +226,7 @@ function setupSocketEvents(io) {
                 throw new Error("The race could not be started");
             }
 
-            stopTimer();
-            timerInterval = timerService.startTimer((remaining) => {
-                io.emit("timer:update", { remaining });
-                if (remaining <= 0) {
-                    broadcastRaceState(io);
-                }
-            });
+            startRaceTimer(io);
 
             broadcastRaceState(io);
             broadcastSessions(io);

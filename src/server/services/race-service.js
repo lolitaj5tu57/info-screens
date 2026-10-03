@@ -120,6 +120,16 @@ function resetSessions() {
     sessions.length = 0;
 }
 
+function exportSessions() {
+    return sessions;
+}
+
+function restoreSessions(savedSessions, currentSessionId) {
+    sessions.splice(0, sessions.length, ...savedSessions);
+    raceState.session =
+        sessions.find(session => session.id === currentSessionId) || null;
+}
+
 module.exports = {
     createSession,
     removeSession,
@@ -132,4 +142,6 @@ module.exports = {
     getSession,
     getCurrentSession,
     resetSessions,
+    exportSessions,
+    restoreSessions,
 }
