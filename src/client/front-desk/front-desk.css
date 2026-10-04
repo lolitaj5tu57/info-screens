@@ -144,6 +144,15 @@ button:hover:not(:disabled) {
     font-size: 14px;
 }
 
+.add-driver select {
+    padding: 8px 12px;
+    border: 1px solid #c9ccd1;
+    border-radius: 8px;
+    background: #fff;
+    font-family: inherit;
+    font-size: 14px;
+}
+
 .empty {
     color: #6c757d;
 }

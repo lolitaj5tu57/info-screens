@@ -31,7 +31,7 @@ socket, so every display renders correctly on load without waiting for the next 
 | ------------------ | ------------ | -------------------------------------------------------- |
 | `session:create`   | receptionist | —                                                        |
 | `session:remove`   | receptionist | `{ sessionId }`                                          |
-| `driver:add`       | receptionist | `{ sessionId, name }`                                    |
+| `driver:add`       | receptionist | `{ sessionId, name, carNumber? }`                        |
 | `driver:edit`      | receptionist | `{ sessionId, currentName, newName }`                    |
 | `driver:remove`    | receptionist | `{ sessionId, name }`                                    |
 | `race:start`       | safety       | —                                                        |
@@ -69,6 +69,12 @@ LeaderboardRow = {
 };
 ```
 
+### Car selection
+
+`carNumber` on `driver:add` is optional. When it is given it must be a car from 1 to 8
+that no other driver in that session is using; otherwise the command is rejected. When
+it is left out, the driver gets the lowest free car.
+
 ### State and mode values
 
 `sessionState` is the runtime lifecycle of the current session and comes from
@@ -82,7 +88,7 @@ cars return to the pit lane. Recording stops only when the session is no longer
 
 ### Errors
 
-Service-level rejections (duplicate driver name, more than 8 drivers, a lap recorded
-while the session is not active, an invalid mode transition) are returned to the
-sending socket as `command:error` with a human-readable `message`. No other client is
-notified.
+Service-level rejections (duplicate driver name, more than 8 drivers, a chosen car that
+is taken or does not exist, a lap recorded while the session is not active, an invalid
+mode transition) are returned to the sending socket as `command:error` with a
+human-readable `message`. No other client is notified.

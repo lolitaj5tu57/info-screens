@@ -13,12 +13,26 @@ function getAvailableCarNumbers(session) {
     return available;
 }
 
-function assignCar(session) {
-    const [nextNumber] = getAvailableCarNumbers(session);
-    if (nextNumber === undefined) {
-        throw new Error("No available cars to assign");
+function assignCar(session, carNumber) {
+    if (carNumber === undefined || carNumber === null) {
+        const [nextNumber] = getAvailableCarNumbers(session);
+        if (nextNumber === undefined) {
+            throw new Error("No available cars to assign");
+        }
+        return createCar(nextNumber);
     }
-    return createCar(nextNumber);
+
+    if (
+        !Number.isInteger(carNumber) ||
+        carNumber < 1 ||
+        carNumber > TOTAL_CARS
+    ) {
+        throw new Error(`Car ${carNumber} does not exist`);
+    }
+    if (!getAvailableCarNumbers(session).includes(carNumber)) {
+        throw new Error(`Car ${carNumber} is already taken in this session`);
+    }
+    return createCar(carNumber);
 }
 
 module.exports = {

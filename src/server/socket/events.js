@@ -139,8 +139,8 @@ function setupSocketEvents(io) {
             broadcastSessions(io);
         });
 
-        register(socket, "driver:add", ({ sessionId, name }) => {
-            driverService.addDriver(requireSession(sessionId), name);
+        register(socket, "driver:add", ({ sessionId, name, carNumber }) => {
+            driverService.addDriver(requireSession(sessionId), name, carNumber);
             broadcastSessions(io);
             broadcastLeaderboard(io);
         });
