@@ -2,6 +2,7 @@ const { test, before, after, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
 const { io } = require("socket.io-client");
+process.env.PERSIST = "false";
 const { setupSocketServer } = require("../src/server/socket/socket-server");
 const {
     RECEPTIONIST_KEY,
