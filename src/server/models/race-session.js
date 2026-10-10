@@ -1,9 +1,10 @@
 const { randomUUID } = require("node:crypto");
 const { SESSION_STATES } = require("../state/race-state");
 
-function createRaceSession() {
+function createRaceSession(number) {
     return {
         id: randomUUID(),
+        number,
         status: SESSION_STATES.UPCOMING,
         drivers: [],
         cars: [],

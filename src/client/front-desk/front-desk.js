@@ -102,7 +102,7 @@ function createCarSelect(session) {
     return select;
 }
 
-function createSessionCard(session, index) {
+function createSessionCard(session) {
     const card = document.createElement("section");
     card.className = "session";
 
@@ -110,7 +110,7 @@ function createSessionCard(session, index) {
     header.className = "session-header";
 
     const title = document.createElement("h2");
-    title.textContent = `Session ${index + 1}`;
+    title.textContent = `Session ${session.number}`;
 
     const status = document.createElement("span");
     status.className = "status";
@@ -190,8 +190,8 @@ function render() {
         return;
     }
 
-    sessions.forEach((session, index) => {
-        sessionsElement.append(createSessionCard(session, index));
+    sessions.forEach((session) => {
+        sessionsElement.append(createSessionCard(session));
     });
 
     if (focusedSessionId) {
