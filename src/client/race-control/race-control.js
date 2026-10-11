@@ -13,6 +13,8 @@ document.addEventListener("DOMContentLoaded", () => {
         timerElement.classList.add("timer");
         const errorElement = document.createElement("div");
         errorElement.classList.add("command-error");
+        const controlsGrid = document.createElement("div");
+        controlsGrid.classList.add("controls-grid");
         const safeButton = document.createElement("button");
         safeButton.textContent = "Safe";
         safeButton.classList.add("race-control-button");
@@ -37,20 +39,25 @@ document.addEventListener("DOMContentLoaded", () => {
         dangerButton.disabled = true;
         finishButton.disabled = true;
         endSessionButton.disabled = true;
+        endSessionButton.style.display = "none";
         const driversContainer = document.createElement("div");
         driversContainer.classList.add("drivers");
 
-        container.append(
-            sessionStateElement,
-            raceModeElement,
-            timerElement,
+        controlsGrid.append(
             safeButton,
             hazardButton,
             dangerButton,
             finishButton,
             startButton,
-            endSessionButton,
+        );
+
+        container.append(
+            sessionStateElement,
+            raceModeElement,
+            timerElement,
             errorElement,
+            controlsGrid,
+            endSessionButton,
             driversContainer
         );
         document.body.appendChild(container);
@@ -59,18 +66,24 @@ document.addEventListener("DOMContentLoaded", () => {
             sessionStateElement.textContent = sessionState;
             raceModeElement.textContent = mode;
 
+            const isFinishing =
+                sessionState === "Active" && mode === "Finish";
+
+            controlsGrid.style.display = isFinishing ? "none" : "grid";
+
+            endSessionButton.style.display = isFinishing ? "block" : "none";
+            endSessionButton.disabled = !isFinishing;
+
             if (sessionState === "Upcoming") {
                 startButton.disabled = false;
                 safeButton.disabled = true;
                 hazardButton.disabled = true;
                 dangerButton.disabled = true;
                 finishButton.disabled = true;
-                endSessionButton.disabled = true;
             }
 
             if (sessionState === "Active") {
                 startButton.disabled = true;
-                endSessionButton.disabled = true;
 
                 if (mode === "Safe") {
                     safeButton.disabled = true;
@@ -92,15 +105,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     dangerButton.disabled = true;
                     finishButton.disabled = false;
                 }
-            }
 
-            if (mode === "Finish") {
-                startButton.disabled = true;
-                safeButton.disabled = true;
-                hazardButton.disabled = true;
-                dangerButton.disabled = true;
-                finishButton.disabled = true;
-                endSessionButton.disabled = false;
+                if (mode === "Finish") {
+                    safeButton.disabled = true;
+                    hazardButton.disabled = true;
+                    dangerButton.disabled = true;
+                    finishButton.disabled = true;
+                }
             }
 
             if (sessionState === "Finished") {
@@ -109,7 +120,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 hazardButton.disabled = true;
                 dangerButton.disabled = true;
                 finishButton.disabled = true;
-                endSessionButton.disabled = true;
             }
         });
 
@@ -155,7 +165,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     break;
                 }
             }
+            driversContainer.textContent = "";
             if (upcomingSession !== null) {
+                startButton.disabled = upcomingSession.drivers.length === 0;
                 driversContainer.textContent = "";
                 for (const driver of upcomingSession.drivers) {
                     const driverElement = document.createElement("div");
@@ -164,7 +176,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     driversContainer.appendChild(driverElement);
                 }
             } else {
-                driversContainer.textContent = "";
+                driversContainer.textContent = "No upcoming races.";
+                startButton.disabled = true;
             }
         });
     });
