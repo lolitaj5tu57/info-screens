@@ -1,6 +1,7 @@
 import { authenticate } from "../shared/auth.js";
 
 const MAX_DRIVERS = 8;
+const TOTAL_CARS = 8;
 
 const sessionsElement = document.getElementById("sessions");
 const errorElement = document.getElementById("error");
@@ -9,6 +10,10 @@ const addSessionButton = document.getElementById("add-session");
 let socket = null;
 let sessions = [];
 let errorTimer = null;
+
+// Car picked in each session's form, kept so a re-render from a broadcast
+// doesn't reset the dropdown while the receptionist is still typing.
+const selectedCars = {};
 
 function showError(message) {
     errorElement.textContent = message;
@@ -57,7 +62,47 @@ function createDriverRow(session, driver) {
     return row;
 }
 
-function createSessionCard(session, index) {
+function getAvailableCars(session) {
+    const taken = session.drivers.map((driver) => driver.carNumber);
+    const available = [];
+    for (let number = 1; number <= TOTAL_CARS; number++) {
+        if (!taken.includes(number)) {
+            available.push(number);
+        }
+    }
+    return available;
+}
+
+function createCarSelect(session) {
+    const select = document.createElement("select");
+    select.className = "car-select";
+    select.setAttribute("aria-label", "Car");
+
+    const auto = document.createElement("option");
+    auto.value = "";
+    auto.textContent = "Any car";
+    select.append(auto);
+
+    for (const number of getAvailableCars(session)) {
+        const option = document.createElement("option");
+        option.value = String(number);
+        option.textContent = `Car ${number}`;
+        select.append(option);
+    }
+
+    const previous = selectedCars[session.id];
+    if (previous && select.querySelector(`option[value="${previous}"]`)) {
+        select.value = previous;
+    }
+
+    select.addEventListener("change", () => {
+        selectedCars[session.id] = select.value;
+    });
+
+    return select;
+}
+
+function createSessionCard(session) {
     const card = document.createElement("section");
     card.className = "session";
 
@@ -65,7 +110,7 @@ function createSessionCard(session, index) {
     header.className = "session-header";
 
     const title = document.createElement("h2");
-    title.textContent = `Session ${index + 1}`;
+    title.textContent = `Session ${session.number}`;
 
     const status = document.createElement("span");
     status.className = "status";
@@ -93,17 +138,20 @@ function createSessionCard(session, index) {
     input.placeholder = "Driver name";
     input.dataset.sessionId = session.id;
 
+    const carSelect = createCarSelect(session);
+
     const submit = document.createElement("button");
     submit.type = "submit";
     submit.textContent = "Add driver";
 
     if (session.drivers.length >= MAX_DRIVERS) {
         input.disabled = true;
+        carSelect.disabled = true;
         submit.disabled = true;
         input.placeholder = "Session full";
     }
 
-    form.append(input, submit);
+    form.append(input, carSelect, submit);
     form.addEventListener("submit", (event) => {
         event.preventDefault();
         const name = input.value.trim();
@@ -111,8 +159,13 @@ function createSessionCard(session, index) {
             showError("Enter a driver name first");
             return;
         }
-        socket.emit("driver:add", { sessionId: session.id, name });
+        const payload = { sessionId: session.id, name };
+        if (carSelect.value) {
+            payload.carNumber = Number(carSelect.value);
+        }
+        socket.emit("driver:add", payload);
         input.value = "";
+        delete selectedCars[session.id];
     });
 
     card.append(header, drivers, form);
@@ -137,8 +190,8 @@ function render() {
         return;
     }
 
-    sessions.forEach((session, index) => {
-        sessionsElement.append(createSessionCard(session, index));
+    sessions.forEach((session) => {
+        sessionsElement.append(createSessionCard(session));
     });
 
     if (focusedSessionId) {

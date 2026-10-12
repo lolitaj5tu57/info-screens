@@ -27,6 +27,7 @@ let raceEndsAt = null;
 function toSessionPayload(session) {
     return {
         id: session.id,
+        number: session.number,
         status: session.status,
         drivers: session.drivers.map((driver) => ({
             name: driver.name,
@@ -195,8 +196,8 @@ function setupSocketEvents(io) {
             broadcastSessions(io);
         });
 
-        register(socket, "driver:add", ({ sessionId, name }) => {
-            driverService.addDriver(requireSession(sessionId), name);
+        register(socket, "driver:add", ({ sessionId, name, carNumber }) => {
+            driverService.addDriver(requireSession(sessionId), name, carNumber);
             broadcastSessions(io);
             broadcastLeaderboard(io);
         });

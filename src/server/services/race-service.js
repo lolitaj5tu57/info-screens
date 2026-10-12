@@ -9,7 +9,8 @@ const {
 const sessions = [];
 
 function createSession() {
-    const session = createRaceSession();
+    const number = Math.max(0, ...sessions.map((s) => s.number)) + 1;
+    const session = createRaceSession(number);
     sessions.push(session);
     if (raceState.session === null) {
         setCurrentSession();
