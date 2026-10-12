@@ -57,6 +57,7 @@ rejected with `command:error`.
 ```js
 Session = {
     id: string,
+    number: number,
     status: "Upcoming" | "Active" | "Finished",
     drivers: [{ name: string, carNumber: number }],
 };

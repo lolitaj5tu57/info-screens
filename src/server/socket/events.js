@@ -21,6 +21,7 @@ let timerInterval = null;
 function toSessionPayload(session) {
     return {
         id: session.id,
+        number: session.number,
         status: session.status,
         drivers: session.drivers.map((driver) => ({
             name: driver.name,
