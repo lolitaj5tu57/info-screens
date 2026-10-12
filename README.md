@@ -1,95 +1,367 @@
-## Real-time API (Socket.IO)
+# 🏁 Racetrack Info-Screens
 
-All interfaces communicate over Socket.IO. HTTP is used only to serve the pages and
-establish the socket connection — no data is fetched or polled over HTTP.
+![Node.js](https://img.shields.io/badge/Runtime-Node.js-green)
+![JavaScript](https://img.shields.io/badge/Language-JavaScript-yellow)
+![Socket.IO](https://img.shields.io/badge/Real--time-Socket.IO-black)
+![Status](https://img.shields.io/badge/Status-Completed-success)
+
+A real-time information and race-control system for Beachside Racetrack.
+It provides employee interfaces for managing sessions and controlling
+races, plus public displays for spectators and race participants.
+Connected clients receive live updates through Socket.IO.
+
+------------------------------------------------------------------------
+
+## 🚀 Features
+
+-   Create and remove race sessions
+-   Manage drivers in upcoming sessions
+-   Assign cars to drivers
+-   Support up to 8 drivers per session
+-   Run races with different development and production durations
+-   Control race modes:
+    -   **Safe** --- green flag
+    -   **Hazard** --- yellow flag
+    -   **Danger** --- red flag
+    -   **Finish** --- chequered flag
+-   Record lap crossings and calculate lap times
+-   Display fastest laps, leaderboard information, timer, and flag
+    status
+-   Show information about the next race
+-   Provide a full-screen race-flags display
+-   Authenticate employee interfaces with separate access keys
+-   Update connected interfaces in real time without polling
+-   Validation and error handling
+-   The interfaces are reachable by devices on other networks
+-   Each interface is designed for a specific device
+
+------------------------------------------------------------------------
+
+## ✨ Additional Features and Extra Tasks
+
+The following items are optional extensions beyond the core MVP requirements.
+
+* **Data persistence** — save race/session data.
+* **Data persistence for Front Desk** — show a message about current session-state saving information and add a session-state manual saving button.
+* **Manual car selection** — allow the receptionist to choose a car for a driver instead of relying only on automatic assignment.
+* **Automated tests** — expand coverage for edge cases, race-state transitions, and real-time event handling.
+
+------------------------------------------------------------------------
+
+## 🛠 Technologies
+
+-   Node.js
+-   JavaScript
+-   Express / HTTP routing
+-   Socket.IO
+-   HTML
+-   CSS
+-   Automated tests
+
+------------------------------------------------------------------------
+
+## 🏗 Project Structure
+
+```text
+src/server/       Server, configuration, models, services, state, Socket.IO, routes and storage
+src/client/       Shared client utilities and seven application interfaces
+tests/            Automated tests
+data/             Runtime persistence data
+nodemon.json      Nodemon development configuration
+.env.example      Environment variable template
+package.json      npm scripts and dependencies
+package-lock.json Locked dependency versions
+.eslint*          ESLint configuration
+.prettier*        Prettier configuration
+.stylelint*       Stylelint configuration
+.gitignore        Files excluded from Git
+README.md         Project documentation
+```
+
+------------------------------------------------------------------------
+
+## ⚙️ Setup
+
+### Prerequisites
+
+-   Install Node.js and npm.
+-   Clone or download the repository.
+-   Open a terminal in the project root directory.
+
+### Install Dependencies
+
+``` bash
+npm install
+```
+
+### Configure Environment Variables
+
+Create a `.env` file in the project root using `.env.example` as a
+template.
+
+``` env
+RECEPTIONIST_KEY=replace_with_a_receptionist_key
+OBSERVER_KEY=replace_with_an_observer_key
+SAFETY_KEY=replace_with_a_safety_official_key
+NODE_ENV=development
+```
+
+Replace the example values with your own secrets. Do not commit `.env`
+or real access keys to version control. The server should not start if
+required employee access keys are missing.
+
+------------------------------------------------------------------------
+
+## ▶️ Run the Application
+
+### Development
+
+``` bash
+npm run dev
+```
+
+Development mode uses a 1-minute race duration for quicker testing.
+
+### Production
+
+``` bash
+npm start
+```
+
+Production mode uses a 10-minute race duration.
+
+> Run these commands from the project root. Confirm the available
+> scripts in `package.json` if your local configuration differs.
+
+------------------------------------------------------------------------
+
+## 🖥️ Application Interfaces
+
+The application has three employee interfaces and four public display
+interfaces.
+
+### Employee Interfaces
+
+  -----------------------------------------------------------------------
+  Route                   Purpose                 Access
+  ----------------------- ----------------------- -----------------------
+  `/front-desk`           Create and manage       Receptionist access key
+                          upcoming sessions and   
+                          drivers, show message about current session-state saving information,
+                          and has a session-state saving button
+
+  `/race-control`         Start and control a     Safety Official access
+                          race, change race modes, and end a session                 
+
+  `/lap-line-tracker`     Record a lap when a car Lap-line Observer
+                          crosses the lap line    access key
+  -----------------------------------------------------------------------
+
+Each employee interface uses its own access key. Authentication takes
+place before an employee client establishes its real-time connection. An
+invalid key should display an error and prompt the user to try again;
+the server applies a delay before responding to an incorrect key.
+
+### Public Displays
+
+  -----------------------------------------------------------------------
+  Route                               Purpose
+  ----------------------------------- -----------------------------------
+  `/leader-board`                     Show standings, fastest laps,
+                                      current lap information, timer, and
+                                      flag status
+
+  `/next-race`                        Show the drivers and information
+                                      for the next session
+
+  `/race-countdown`                   Display the race countdown
+
+  `/race-flags`                       Display the current race flag in
+                                      full screen
+  -----------------------------------------------------------------------
+
+Public displays do not require employee access keys. Public display
+interfaces include a full-screen control.
+
+------------------------------------------------------------------------
+
+## 🏎️ Race Modes and Session Lifecycle
+
+### Race Modes
+
+  Mode     Flag        Meaning
+  -------- ----------- -------------------------
+  Safe     Green       Normal racing
+  Hazard   Yellow      Drive slowly
+  Danger   Red         Stop driving
+  Finish   Chequered   Proceed to the pit lane
+
+### Session Lifecycle
+
+A session is configured before the race starts. The Safety Official
+starts the race, and the system activates the timer and broadcasts the
+current race state to connected clients.
+
+When the timer reaches zero or the Safety Official finishes the race,
+the race enters the finish state. Lap crossings can still be recorded
+during Finish mode. After the session has ended, further lap recordings
+must be rejected and the lap-line tracker should indicate that the
+session is no longer active.
+
+The session-ending workflow prepares the system for the next session.
+Available actions depend on the current race state.
+
+------------------------------------------------------------------------
+
+## 🔄 Real-Time Communication
+
+Socket.IO keeps the server and connected interfaces synchronized.
+
+1.  A client connects to the server.
+2.  An employee client authenticates with the access key for its
+    interface.
+3.  The client sends an event when a user performs an action.
+4.  The server validates the action and updates the authoritative race
+    state through the relevant service.
+5.  The server broadcasts the resulting state or event to connected
+    clients.
+6.  Each client updates its interface using server-confirmed data.
+
+The **server is the single source of truth** for race state, timer
+behavior, session lifecycle, and lap calculations. Clients should not
+independently calculate authoritative race state or use polling to
+refresh race information.
+
+------------------------------------------------------------------------
+
+## 🔌 Real-time API (Socket.IO)
+
+All interfaces communicate over Socket.IO. HTTP is used only to serve the pages and establish the socket connection; race data is not fetched or polled over HTTP.
 
 ### Connecting
 
-Clients pass a role (and, for employee interfaces, an access key) in the handshake:
+Clients pass a role and, for employee interfaces, an access key in the Socket.IO handshake:
 
 ```js
-io({ auth: { role: "observer", key: "662e0f6c" } });
+io({ auth: { role: "observer", key: process.env.OBSERVER_KEY } });
 ```
 
-| Role           | Interface                                           | Key required             |
-| -------------- | --------------------------------------------------- | ------------------------ |
-| `receptionist` | Front Desk                                          | yes — `RECEPTIONIST_KEY` |
-| `safety`       | Race Control                                        | yes — `SAFETY_KEY`       |
-| `observer`     | Lap-line Tracker                                    | yes — `OBSERVER_KEY`     |
-| `display`      | Leader Board, Next Race, Race Countdown, Race Flags | no                       |
+| Role | Interface | Key required |
+|---|---|---|
+| `receptionist` | Front Desk | Yes — `RECEPTIONIST_KEY` |
+| `safety` | Race Control | Yes — `SAFETY_KEY` |
+| `observer` | Lap-line Tracker | Yes — `OBSERVER_KEY` |
+| `display` | Leader Board, Next Race, Race Countdown, Race Flags | No |
 
-An incorrect key is rejected after a 500 ms delay with the error `Invalid key`; the
-interface must show a message and re-prompt. An unrecognised role is rejected with
-`Invalid role`.
+An incorrect key is rejected after a 500 ms delay with `Invalid key`. The interface should display the error and prompt the user to try again. An unrecognised role is rejected with `Invalid role`.
 
-Immediately after a successful connection the server pushes the current state to that
-socket, so every display renders correctly on load without waiting for the next change.
+After a successful connection, the server sends the current state to the connecting socket so that the interface can render the current information immediately, without waiting for a later update.
 
-### Client → server (commands)
+### Client → Server Commands
 
-| Event              | Sent by      | Payload                                                  |
-| ------------------ | ------------ | -------------------------------------------------------- |
-| `session:create`   | receptionist | —                                                        |
-| `session:remove`   | receptionist | `{ sessionId }`                                          |
-| `driver:add`       | receptionist | `{ sessionId, name, carNumber? }`                        |
-| `driver:edit`      | receptionist | `{ sessionId, currentName, newName }`                    |
-| `driver:remove`    | receptionist | `{ sessionId, name }`                                    |
-| `race:start`       | safety       | —                                                        |
-| `race:mode`        | safety       | `{ mode }` — one of `Safe`, `Hazard`, `Danger`, `Finish` |
-| `race:end-session` | safety       | —                                                        |
-| `lap:record`       | observer     | `{ carNumber }`                                          |
+| Event | Sent by | Payload |
+|---|---|---|
+| `session:create` | Receptionist | None |
+| `session:remove` | Receptionist | `{ sessionId }` |
+| `driver:add` | Receptionist | `{ sessionId, name, carNumber? }` |
+| `driver:edit` | Receptionist | `{ sessionId, currentName, newName }` |
+| `driver:remove` | Receptionist | `{ sessionId, name }` |
+| `persistence:save` | Receptionist | None |
+| `race:start` | Safety Official | None |
+| `race:mode` | Safety Official | `{ mode }` — `Safe`, `Hazard`, `Danger`, or `Finish` |
+| `race:end-session` | Safety Official | None |
+| `lap:record` | Lap-line Observer | `{ carNumber }` |
 
-Commands are authorised by the socket's role: a command sent by the wrong role is
-rejected with `command:error`.
+Commands are authorised by the socket role. If a client sends a command that its role is not allowed to execute, the server rejects it with `command:error`.
 
-### Server → client (updates)
+### Server → Client Updates
 
-| Event                | Sent to                 | Payload                                                   |
-| -------------------- | ----------------------- | --------------------------------------------------------- |
-| `sessions:update`    | all                     | `{ sessions: [Session] }` — upcoming sessions in order    |
-| `race:state`         | all                     | `{ sessionState, mode }`                                  |
-| `timer:update`       | all                     | `{ remaining }` — milliseconds left, server-authoritative |
-| `leaderboard:update` | all                     | `{ rows: [LeaderboardRow] }` — sorted, fastest first      |
-| `command:error`      | the sending socket only | `{ message }`                                             |
+| Event | Sent to | Payload |
+|---|---|---|
+| `sessions:update` | All clients | `{ sessions: [Session] }` — upcoming sessions in order |
+| `race:state` | All clients | `{ sessionState, mode }` |
+| `timer:update` | All clients | `{ remaining }` — milliseconds remaining, from the server-authoritative timer |
+| `leaderboard:update` | All clients | `{ rows: [LeaderboardRow] }` |
+| `command:error` | Sending socket only | `{ message }` |
+| `persistence:saved` | Sending socket only     | `{ success: true }` |
+| `persistence:error` | Sending socket only     | `{ message }`       |
 
-### Payload shapes
+### Payload Shapes
 
 ```js
 Session = {
-    id: string,
-    number: number,
-    status: "Upcoming" | "Active" | "Finished",
-    drivers: [{ name: string, carNumber: number }],
+  id: string,
+  number: number,
+  status: "Upcoming" | "Active" | "Finished",
+  drivers: [{ name: string, carNumber: number }],
 };
 
 LeaderboardRow = {
-    carNumber: number,
-    driverName: string,
-    fastestLap: number | null, // milliseconds, null until a lap is completed
-    currentLap: number, // 0 = has not crossed the lap line yet
+  carNumber: number,
+  driverName: string,
+  fastestLap: number | null, // milliseconds; null until a lap is completed
+  currentLap: number,        // 0 means the car has not crossed the lap line
 };
 ```
 
-### Car selection
+### Car Selection
 
-`carNumber` on `driver:add` is optional. When it is given it must be a car from 1 to 8
-that no other driver in that session is using; otherwise the command is rejected. When
-it is left out, the driver gets the lowest free car.
+The `carNumber` field in `driver:add` is optional. If provided, it must be a car number from 1 to 8 that is not already assigned to another driver in that session. Otherwise, the command is rejected. If omitted, the driver receives the lowest available car number.
 
-### State and mode values
+### Session State and Race Modes
 
-`sessionState` is the runtime lifecycle of the current session and comes from
-`raceState.sessionState`: `Upcoming`, `Active`, `Finished`.
+`sessionState` represents the lifecycle of the current session: `Upcoming`, `Active`, or `Finished`.
 
-`mode` is the flag shown to drivers and comes from `raceState.mode`: `Safe`, `Hazard`,
-`Danger`, `Finish`. Mode changes independently of `sessionState` — a session stays
-`Active` through every mode, including `Finish`, so lap times are still recorded while
-cars return to the pit lane. Recording stops only when the session is no longer
-`Active`.
+`mode` represents the flag shown to drivers: `Safe`, `Hazard`, `Danger`, or `Finish`. The mode and session lifecycle are independent. A session remains `Active` during Finish mode so lap times can still be recorded while cars return to the pit lane. Lap recording stops only when the session is no longer active.
 
-### Errors
+### Command Errors
 
-Service-level rejections (duplicate driver name, more than 8 drivers, a chosen car that
-is taken or does not exist, a lap recorded while the session is not active, an invalid
-mode transition) are returned to the sending socket as `command:error` with a
-human-readable `message`. No other client is notified.
+Service-level rejections—such as duplicate driver names, more than eight drivers, an unavailable or invalid car number, a lap recorded while the session is inactive, or an invalid mode transition—are returned to the sending socket as `command:error` with a human-readable `message`. Other clients are not notified about the rejected command.
+
+---
+
+## 💾 Persistence
+
+Race data is saved to `data/state.json` after every successful command. On startup, the server loads the saved sessions, drivers, laps, current session, session state, and race mode.
+
+If a race was running before a restart, the timer continues based on the stored race end time. Time elapsed while the server was stopped is counted. If the race duration expires while the server is offline, the race resumes in `Finish` mode and the Safety Official can end the session through the usual workflow.
+
+Persistence is enabled by default. Set `PERSIST=false` in `.env` to disable reading and writing saved data and start with empty data on each restart. To clear saved data, stop the server and delete the `data` folder. The data folder is ignored by Git. `nodemon.json` is configured to prevent `npm run dev` from restarting whenever the persistence file changes.
+
+---
+
+## 🧪 Tests
+
+The repository includes tests:
+
+``` text
+tests/
+├── car-selection.test.js
+├── car-service.test.js
+├── driver-service.test.js
+├── race-service.test.js
+├── timer-service.test.js
+├── lap-service.test.js
+├── session-numbering.test.js
+├── socket-events.test.js
+├── persistence.test.js
+└── authentication.test.js
+```
+
+Run the test command configured in `package.json`;
+the exact command depends on the project's npm scripts.
+
+------------------------------------------------------------------------
+
+## 🔐 Security
+
+-   Keep employee access keys in environment variables.
+-   Use separate keys for the receptionist, lap-line observer, and
+    safety official.
+-   Never commit real credentials to the repository.
+-   Validate employee authentication before allowing protected real-time
+    actions.
+-   Apply a delay when an access key is incorrect.
+-   Do not expose employee-only actions to public display clients.
+
+
