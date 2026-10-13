@@ -7,14 +7,27 @@ import { connectSocket } from './socket.js';
 export function authenticate(role, onSuccess) {
     const key = prompt('Enter your access key:');
     const socket = connectSocket(role, key);
+    let started = false;
 
+    // Socket.IO fires 'connect' again every time it reconnects (for example
+    // after a server restart). The screen must only be built once, and the
+    // listeners it registered on this socket keep working after a reconnect.
     socket.on('connect', () => {
+        if (started) {
+            return;
+        }
+        started = true;
         onSuccess(socket);
     });
 
+    // While the server is down every reconnect attempt fails too. Socket.IO
+    // keeps socket.active true while it is still retrying, and sets it to
+    // false only when the server rejected the key.
     socket.on('connect_error', () => {
+        if (socket.active) {
+            return;
+        }
         alert('Invalid access key. Please try again.');
-        socket.disconnect();
         authenticate(role, onSuccess);
     });
 }
