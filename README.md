@@ -194,7 +194,7 @@ Available actions depend on the current race state.
 
 ## 🔄 Real-Time Communication
 
-Socket.IO keeps the server and connected interfaces synchronized.
+### Socket.IO keeps the server and connected interfaces synchronized
 
 1. A client connects to the server.
 2. An employee client authenticates with the access key for its interface.
@@ -343,4 +343,3 @@ the exact command depends on the project's npm scripts.
     actions.
 -   Apply a delay when an access key is incorrect.
 -   Do not expose employee-only actions to public display clients.
-
