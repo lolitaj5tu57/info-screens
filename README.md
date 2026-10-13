@@ -142,46 +142,25 @@ interfaces.
 
 ### Employee Interfaces
 
-  -----------------------------------------------------------------------
-  Route                   Purpose                 Access
-  ----------------------- ----------------------- -----------------------
-  `/front-desk`           Create and manage       Receptionist access key
-                          upcoming sessions and   
-                          drivers, show message about current session-state saving information,
-                          and has a session-state saving button
+| Route | Purpose | Access |
+|---|---|---|
+| `/front-desk` | Create and manage upcoming sessions and drivers; <br/> display session-state saving information and provide a manual save button | Receptionist access key |
+| `/race-control` | Start and control a race, change race modes, and end a session | Safety Official access key |
+| `/lap-line-tracker` | Record laps when cars cross the lap line | Lap-line Observer access key |
 
-  `/race-control`         Start and control a     Safety Official access
-                          race, change race modes, and end a session                 
-
-  `/lap-line-tracker`     Record a lap when a car Lap-line Observer
-                          crosses the lap line    access key
-  -----------------------------------------------------------------------
-
-Each employee interface uses its own access key. Authentication takes
-place before an employee client establishes its real-time connection. An
-invalid key should display an error and prompt the user to try again;
-the server applies a delay before responding to an incorrect key.
+Each employee interface uses its own access key. Authentication takes place before the real-time connection is established. 
+Invalid keys produce an error, and the server delays its response to an incorrect key.
 
 ### Public Displays
 
-  -----------------------------------------------------------------------
-  Route                               Purpose
-  ----------------------------------- -----------------------------------
-  `/leader-board`                     Show standings, fastest laps,
-                                      current lap information, timer, and
-                                      flag status
+| Route | Purpose |
+|---|---|
+| `/leader-board` | Show standings, fastest laps, current lap information, timer, and flag status |
+| `/next-race` | Show drivers and information for the next session |
+| `/race-countdown` | Display the race countdown |
+| `/race-flags` | Display the current race flag in full screen |
 
-  `/next-race`                        Show the drivers and information
-                                      for the next session
-
-  `/race-countdown`                   Display the race countdown
-
-  `/race-flags`                       Display the current race flag in
-                                      full screen
-  -----------------------------------------------------------------------
-
-Public displays do not require employee access keys. Public display
-interfaces include a full-screen control.
+Public displays do not require employee access keys. They include a full-screen control.
 
 ------------------------------------------------------------------------
 
@@ -189,12 +168,12 @@ interfaces include a full-screen control.
 
 ### Race Modes
 
-  Mode     Flag        Meaning
-  -------- ----------- -------------------------
-  Safe     Green       Normal racing
-  Hazard   Yellow      Drive slowly
-  Danger   Red         Stop driving
-  Finish   Chequered   Proceed to the pit lane
+| Mode | Flag | Meaning |
+|---|---|---|
+| Safe | Green | Normal racing |
+| Hazard | Yellow | Drive slowly |
+| Danger | Red | Stop driving |
+| Finish | Chequered | Proceed to the pit lane |
 
 ### Session Lifecycle
 
@@ -217,20 +196,21 @@ Available actions depend on the current race state.
 
 Socket.IO keeps the server and connected interfaces synchronized.
 
-1.  A client connects to the server.
-2.  An employee client authenticates with the access key for its
-    interface.
-3.  The client sends an event when a user performs an action.
-4.  The server validates the action and updates the authoritative race
-    state through the relevant service.
-5.  The server broadcasts the resulting state or event to connected
-    clients.
-6.  Each client updates its interface using server-confirmed data.
+1. A client connects to the server.
+2. An employee client authenticates with the access key for its interface.
+3. The client sends an event when a user performs an action.
+4. The server validates the action and updates the authoritative race state through the relevant service.
+5. The server broadcasts the resulting state or event to connected clients.
+6. Each client updates its interface using server-confirmed data.
 
-The **server is the single source of truth** for race state, timer
-behavior, session lifecycle, and lap calculations. Clients should not
-independently calculate authoritative race state or use polling to
-refresh race information.
+### Socket.IO Reconnection Handling
+
+Socket.IO automatically attempts to reconnect when the server becomes temporarily unavailable, for example, during a server restart.
+
+* **Prevent duplicate initialization:** Client interfaces are initialized only once after the first successful connection, preventing duplicate panels and event listeners after reconnection.
+* **Preserve event listeners:** Existing Socket.IO event listeners continue to work after the connection is restored.
+* **Handle connection errors:** Temporary connection failures should not be reported as invalid access keys. Authentication errors are handled separately from network or server availability errors.
+* **Support authentication retries:** When the server rejects an access key, the interface displays an error and allows the user to try again.
 
 ------------------------------------------------------------------------
 
@@ -314,7 +294,7 @@ The `carNumber` field in `driver:add` is optional. If provided, it must be a car
 
 `mode` represents the flag shown to drivers: `Safe`, `Hazard`, `Danger`, or `Finish`. The mode and session lifecycle are independent. A session remains `Active` during Finish mode so lap times can still be recorded while cars return to the pit lane. Lap recording stops only when the session is no longer active.
 
-### Command Errors
+### Errors
 
 Service-level rejections—such as duplicate driver names, more than eight drivers, an unavailable or invalid car number, a lap recorded while the session is inactive, or an invalid mode transition—are returned to the sending socket as `command:error` with a human-readable `message`. Other clients are not notified about the rejected command.
 
@@ -363,5 +343,4 @@ the exact command depends on the project's npm scripts.
     actions.
 -   Apply a delay when an access key is incorrect.
 -   Do not expose employee-only actions to public display clients.
-
 
