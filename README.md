@@ -326,6 +326,7 @@ tests/
 ├── session-numbering.test.js
 ├── socket-events.test.js
 ├── persistence.test.js
+├── persistence-events.test.js
 └── authentication.test.js
 ```
 
