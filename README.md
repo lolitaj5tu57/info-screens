@@ -319,6 +319,7 @@ tests/
 ├── car-selection.test.js
 ├── car-service.test.js
 ├── driver-service.test.js
+├── driver-lock.test.js
 ├── race-service.test.js
 ├── timer-service.test.js
 ├── lap-service.test.js
