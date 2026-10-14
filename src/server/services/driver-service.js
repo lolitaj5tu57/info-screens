@@ -1,9 +1,20 @@
 const { createDriver } = require("../models/driver");
 const { assignCar } = require("./car-service");
+const { SESSION_STATES } = require("../state/race-state");
 
 const MAX_DRIVERS = 8;
+const STARTED = [SESSION_STATES.ACTIVE, SESSION_STATES.FINISHED];
+
+// Once the Safety Official starts a race its drivers are out on the track, so
+// only sessions that haven't started yet can be changed.
+function requireNotStarted(session) {
+    if (STARTED.includes(session.status)) {
+        throw new Error("Drivers can't be changed after the race has started");
+    }
+}
 
 function addDriver(session, name, carNumber) {
+    requireNotStarted(session);
     if (session.drivers.length >= MAX_DRIVERS) {
         throw new Error(
             "Race session already has the maximum number of drivers",
@@ -22,6 +33,7 @@ function addDriver(session, name, carNumber) {
 }
 
 function editDriver(session, currentName, newName) {
+    requireNotStarted(session);
     const driver = session.drivers.find((d) => d.name === currentName);
     if (!driver) {
         throw new Error(`Driver "${currentName}" not found`);
@@ -40,6 +52,7 @@ function editDriver(session, currentName, newName) {
 }
 
 function removeDriver(session, name) {
+    requireNotStarted(session);
     const index = session.drivers.findIndex((d) => d.name === name);
     if (index === -1) {
         throw new Error(`Driver "${name}" not found`);
