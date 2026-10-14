@@ -57,6 +57,7 @@ rejected with `command:error`.
 ```js
 Session = {
     id: string,
+    number: number,
     status: "Upcoming" | "Active" | "Finished",
     drivers: [{ name: string, carNumber: number }],
 };
@@ -92,3 +93,19 @@ Service-level rejections (duplicate driver name, more than 8 drivers, a chosen c
 is taken or does not exist, a lap recorded while the session is not active, an invalid
 mode transition) are returned to the sending socket as `command:error` with a
 human-readable `message`. No other client is notified.
+
+## Persistence
+
+Race data is saved to `data/state.json` after every successful command, so the server
+can be restarted without losing anything. When the server starts it reads that file and
+puts back the sessions, drivers, laps, the current session, its state and the flag.
+
+A race that was running keeps counting down across the restart. The file stores the
+moment the race ends, so the time that passed while the server was off is counted too.
+If the race time ran out while the server was off, the race comes back in `Finish` mode
+and the safety official ends the session as usual.
+
+Persistence is on by default. Set `PERSIST=false` in `.env` to start with empty data on
+every restart; nothing is read or written then. To clear the saved data, stop the server
+and delete the `data` folder. The folder is ignored by git, and `nodemon.json` keeps
+`npm run dev` from restarting every time the file is saved.
