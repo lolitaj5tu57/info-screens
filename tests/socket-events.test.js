@@ -2,7 +2,11 @@ const { test, before, after, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
 const { io } = require("socket.io-client");
+process.env.NODE_ENV = "development";
 process.env.PERSIST = "false";
+process.env.RECEPTIONIST_KEY = "test-receptionist";
+process.env.OBSERVER_KEY = "test-observer";
+process.env.SAFETY_KEY = "test-safety";
 const { setupSocketServer } = require("../src/server/socket/socket-server");
 const {
     RECEPTIONIST_KEY,
@@ -11,6 +15,7 @@ const {
 } = require("../src/server/config/config");
 const raceService = require("../src/server/services/race-service");
 const { raceState } = require("../src/server/state/race-state");
+const { cleanup } = require("../src/server/socket/events");
 
 let httpServer;
 let ioServer;
@@ -82,6 +87,7 @@ beforeEach(() => {
 });
 
 after(async () => {
+    cleanup();
     ioServer.close();
     httpServer.close();
 });
