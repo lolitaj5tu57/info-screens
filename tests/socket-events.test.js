@@ -188,10 +188,7 @@ test("receptionist can remove a driver", async () => {
 });
 
 test("safety can start a race", async () => {
-    const receptionist = await connectClient(
-        "receptionist",
-        RECEPTIONIST_KEY,
-    );
+    const receptionist = await connectClient("receptionist", RECEPTIONIST_KEY);
     await createSession(receptionist);
     receptionist.disconnect();
     const safety = await connectClient("safety", SAFETY_KEY);
@@ -204,10 +201,7 @@ test("safety can start a race", async () => {
 });
 
 test("safety can change race mode", async () => {
-    const receptionist = await connectClient(
-        "receptionist",
-        RECEPTIONIST_KEY,
-    );
+    const receptionist = await connectClient("receptionist", RECEPTIONIST_KEY);
     await createSession(receptionist);
     receptionist.disconnect();
     const safety = await connectClient("safety", SAFETY_KEY);
@@ -222,10 +216,7 @@ test("safety can change race mode", async () => {
 });
 
 test("safety can end a session from Finish mode", async () => {
-    const receptionist = await connectClient(
-        "receptionist",
-        RECEPTIONIST_KEY,
-    );
+    const receptionist = await connectClient("receptionist", RECEPTIONIST_KEY);
     await createSession(receptionist);
     receptionist.disconnect();
     const safety = await connectClient("safety", SAFETY_KEY);
@@ -244,10 +235,7 @@ test("safety can end a session from Finish mode", async () => {
 });
 
 test("observer can record a lap", async () => {
-    const receptionist = await connectClient(
-        "receptionist",
-        RECEPTIONIST_KEY,
-    );
+    const receptionist = await connectClient("receptionist", RECEPTIONIST_KEY);
     const session = await createSession(receptionist);
     const updatedSession = await addDriver(
         receptionist,
@@ -262,15 +250,10 @@ test("observer can record a lap", async () => {
     await statePromise;
     safety.disconnect();
     const observer = await connectClient("observer", OBSERVER_KEY);
-    const leaderboardPromise = waitForEvent(
-        observer,
-        "leaderboard:update",
-    );
+    const leaderboardPromise = waitForEvent(observer, "leaderboard:update");
     observer.emit("lap:record", { carNumber });
     const payload = await leaderboardPromise;
-    const row = payload.rows.find(
-        (item) => item.carNumber === carNumber,
-    );
+    const row = payload.rows.find((item) => item.carNumber === carNumber);
     assert.ok(row);
     assert.equal(row.currentLap, 1);
     observer.disconnect();
@@ -281,14 +264,8 @@ test("display receives session updates", async () => {
     const initialPromise = waitForEvent(display, "sessions:update");
     display.connect();
     await initialPromise;
-    const receptionist = await connectClient(
-        "receptionist",
-        RECEPTIONIST_KEY,
-    );
-    const displayUpdatePromise = waitForEvent(
-        display,
-        "sessions:update",
-    );
+    const receptionist = await connectClient("receptionist", RECEPTIONIST_KEY);
+    const displayUpdatePromise = waitForEvent(display, "sessions:update");
     receptionist.emit("session:create");
     const payload = await displayUpdatePromise;
     assert.equal(payload.sessions.length, 1);
@@ -301,10 +278,7 @@ test("display receives leaderboard updates", async () => {
     const display = connectDisplay();
     display.connect();
     await waitForEvent(display, "leaderboard:update");
-    const receptionist = await connectClient(
-        "receptionist",
-        RECEPTIONIST_KEY,
-    );
+    const receptionist = await connectClient("receptionist", RECEPTIONIST_KEY);
     const sessionLeaderboardPromise = waitForEvent(
         display,
         "leaderboard:update",
@@ -331,10 +305,7 @@ test("display receives race state updates", async () => {
     display.connect();
     await waitForEvent(display, "race:state");
 
-    const receptionist = await connectClient(
-        "receptionist",
-        RECEPTIONIST_KEY,
-    );
+    const receptionist = await connectClient("receptionist", RECEPTIONIST_KEY);
     await createSession(receptionist);
     receptionist.disconnect();
     const safety = await connectClient("safety", SAFETY_KEY);
