@@ -223,7 +223,14 @@ All interfaces communicate over Socket.IO. HTTP is used only to serve the pages 
 Clients pass a role and, for employee interfaces, an access key in the Socket.IO handshake:
 
 ```js
-io({ auth: { role: "observer", key: process.env.OBSERVER_KEY } });
+const key = prompt("Enter your access key:");
+
+const socket = io({
+    auth: {
+        role: "observer",
+        key
+    }
+});
 ```
 
 | Role | Interface | Key required |
