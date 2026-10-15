@@ -41,8 +41,8 @@ Connected clients receive live updates through Socket.IO.
 
 The following items are optional extensions beyond the core MVP requirements.
 
-* **Data persistence** — save race/session data.
-* **Data persistence for Front Desk** — show a message about current session-state saving information and add a session-state manual saving button.
+* **Data persistence** — automatically save race and session data to data/state.json and restore it after a server restart.
+* **Front Desk persistence status** — display save status, report persistence errors, and provide a manual retry button when saving fails.
 * **Manual car selection** — allow the receptionist to choose a car for a driver instead of relying only on automatic assignment.
 * **Automated tests** — expand coverage for edge cases, race-state transitions, and real-time event handling.
 
@@ -142,23 +142,23 @@ interfaces.
 
 ### Employee Interfaces
 
-| Route | Purpose | Access |
-|---|---|---|
-| `/front-desk` | Create and manage upcoming sessions and drivers; <br/> display session-state saving information and provide a manual save button | Receptionist access key |
-| `/race-control` | Start and control a race, change race modes, and end a session | Safety Official access key |
-| `/lap-line-tracker` | Record laps when cars cross the lap line | Lap-line Observer access key |
+| Route               | Purpose                                                                                                                   | Access                       |
+|---------------------|---------------------------------------------------------------------------------------------------------------------------|------------------------------|
+| `/front-desk`       | Create and manage upcoming sessions and drivers, <br/>view persistence status and errors, and retry failed saves manually | Receptionist access key      |
+| `/race-control`     | Start and control a race, change race modes, and end a session                                                            | Safety Official access key   |
+| `/lap-line-tracker` | Record laps when cars cross the lap line                                                                                  | Lap-line Observer access key |
 
 Each employee interface uses its own access key. Authentication takes place before the real-time connection is established. 
 Invalid keys produce an error, and the server delays its response to an incorrect key.
 
 ### Public Displays
 
-| Route | Purpose |
-|---|---|
-| `/leader-board` | Show standings, fastest laps, current lap information, timer, and flag status |
-| `/next-race` | Show drivers and information for the next session |
-| `/race-countdown` | Display the race countdown |
-| `/race-flags` | Display the current race flag in full screen |
+| Route             | Purpose                                                                       |
+|-------------------|-------------------------------------------------------------------------------|
+| `/leader-board`   | Show standings, fastest laps, current lap information, timer, and flag status |
+| `/next-race`      | Show drivers and information for the next session                             |
+| `/race-countdown` | Display the race countdown                                                    |
+| `/race-flags`     | Display the current race flag in full screen                                  |
 
 Public displays do not require employee access keys. They include a full-screen control.
 
@@ -168,11 +168,11 @@ Public displays do not require employee access keys. They include a full-screen 
 
 ### Race Modes
 
-| Mode | Flag | Meaning |
-|---|---|---|
-| Safe | Green | Normal racing |
-| Hazard | Yellow | Drive slowly |
-| Danger | Red | Stop driving |
+| Mode   | Flag      | Meaning                 |
+|--------|-----------|-------------------------|
+| Safe   | Green     | Normal racing           |
+| Hazard | Yellow    | Drive slowly            |
+| Danger | Red       | Stop driving            |
 | Finish | Chequered | Proceed to the pit lane |
 
 ### Session Lifecycle
@@ -233,12 +233,12 @@ const socket = io({
 });
 ```
 
-| Role | Interface | Key required |
-|---|---|---|
-| `receptionist` | Front Desk | Yes — `RECEPTIONIST_KEY` |
-| `safety` | Race Control | Yes — `SAFETY_KEY` |
-| `observer` | Lap-line Tracker | Yes — `OBSERVER_KEY` |
-| `display` | Leader Board, Next Race, Race Countdown, Race Flags | No |
+| Role           | Interface                                           | Key required             |
+|----------------|-----------------------------------------------------|--------------------------|
+| `receptionist` | Front Desk                                          | Yes — `RECEPTIONIST_KEY` |
+| `safety`       | Race Control                                        | Yes — `SAFETY_KEY`       |
+| `observer`     | Lap-line Tracker                                    | Yes — `OBSERVER_KEY`     |
+| `display`      | Leader Board, Next Race, Race Countdown, Race Flags | No                       |
 
 An incorrect key is rejected after a 500 ms delay with `Invalid key`. The interface should display the error and prompt the user to try again. An unrecognised role is rejected with `Invalid role`.
 
@@ -246,32 +246,32 @@ After a successful connection, the server sends the current state to the connect
 
 ### Client → Server Commands
 
-| Event | Sent by | Payload |
-|---|---|---|
-| `session:create` | Receptionist | None |
-| `session:remove` | Receptionist | `{ sessionId }` |
-| `driver:add` | Receptionist | `{ sessionId, name, carNumber? }` |
-| `driver:edit` | Receptionist | `{ sessionId, currentName, newName }` |
-| `driver:remove` | Receptionist | `{ sessionId, name }` |
-| `persistence:save` | Receptionist | None |
-| `race:start` | Safety Official | None |
-| `race:mode` | Safety Official | `{ mode }` — `Safe`, `Hazard`, `Danger`, or `Finish` |
-| `race:end-session` | Safety Official | None |
-| `lap:record` | Lap-line Observer | `{ carNumber }` |
+| Event              | Sent by                                 | Payload                               |
+|--------------------|-----------------------------------------|---------------------------------------|
+| `session:create`   | Receptionist                            | None                                  |
+| `session:remove`   | Receptionist                            | `{ sessionId }`                       |
+| `driver:add`       | Receptionist                            | `{ sessionId, name, carNumber? }`     |
+| `driver:edit`      | Receptionist                            | `{ sessionId, currentName, newName }` |
+| `driver:remove`    | Receptionist                            | `{ sessionId, name }`                 |
+| `persistence:save` | Receptionist, Observer, Safety Official | None                                  |
+| `race:start`       | Safety Official                         | None                                  |
+| `race:mode`        | Safety Official                         | `{ mode }`                            |
+| `race:end-session` | Safety Official                         | None                                  |
+| `lap:record`       | Lap-line Observer                       | `{ carNumber }`                       |
 
-Commands are authorised by the socket role. If a client sends a command that its role is not allowed to execute, the server rejects it with `command:error`.
+Commands are authorized according to the socket role. Unauthorized commands handled by the standard command registration function are rejected with `command:error`. 
+The `persistence:save` event uses separate authorization logic and silently ignores requests from unauthorized roles.
 
 ### Server → Client Updates
 
-| Event | Sent to | Payload |
-|---|---|---|
-| `sessions:update` | All clients | `{ sessions: [Session] }` — upcoming sessions in order |
-| `race:state` | All clients | `{ sessionState, mode }` |
-| `timer:update` | All clients | `{ remaining }` — milliseconds remaining, from the server-authoritative timer |
-| `leaderboard:update` | All clients | `{ rows: [LeaderboardRow] }` |
-| `command:error` | Sending socket only | `{ message }` |
-| `persistence:saved` | Sending socket only     | `{ success: true }` |
-| `persistence:error` | Sending socket only     | `{ message }`       |
+| Event                | Sent to             | Payload                                                                                                                   |
+|----------------------|---------------------|---------------------------------------------------------------------------------------------------------------------------|
+| `sessions:update`    | All clients         | `{ sessions: [Session] }` — upcoming sessions in order                                                                    |
+| `race:state`         | All clients         | `{ sessionState, mode }`                                                                                                  |
+| `timer:update`       | All clients         | `{ remaining }` — milliseconds remaining, from the server-authoritative timer                                             |
+| `leaderboard:update` | All clients         | `{ rows: [LeaderboardRow] }`                                                                                              |
+| `command:error`      | Sending socket only | `{ message }`                                                                                                             |
+| `persistence:status` | Employees room      | `{ success, message, disabled? }` — reports save success or failure; <br/>disabled indicates that persistence is disabled |
 
 ### Payload Shapes
 
@@ -307,13 +307,24 @@ Service-level rejections—such as duplicate driver names, more than eight drive
 
 ---
 
-## 💾 Persistence
+## ## 💾 Persistence
 
-Race data is saved to `data/state.json` after every successful command. On startup, the server loads the saved sessions, drivers, laps, current session, session state, and race mode.
+Race data is automatically saved to `data/state.json` after every successful command. On startup, the server restores saved sessions, drivers, laps, the current session, session state, and race mode.
 
-If a race was running before a restart, the timer continues based on the stored race end time. Time elapsed while the server was stopped is counted. If the race duration expires while the server is offline, the race resumes in `Finish` mode and the Safety Official can end the session through the usual workflow.
+If a race was running before a restart, the timer resumes based on the stored race end time. Time elapsed while the server was stopped is counted. If the race duration expires while the server is offline, the race resumes in `Finish` mode, and the Safety Official can end the session through the usual workflow.
 
-Persistence is enabled by default. Set `PERSIST=false` in `.env` to disable reading and writing saved data and start with empty data on each restart. To clear saved data, stop the server and delete the `data` folder. The data folder is ignored by Git. `nodemon.json` is configured to prevent `npm run dev` from restarting whenever the persistence file changes.
+### Front Desk Save Status
+
+The Front Desk displays persistence status messages to help the receptionist identify whether race data was saved successfully.
+
+- **Successful save:** displays a confirmation message.
+- **Failed save:** displays the actual error message and a notification.
+- **Manual retry:** the **Retry Save** button appears after a save failure and allows the receptionist to request another save.
+- **Persistence disabled:** the interface indicates that persistence is disabled and hides the retry button.
+
+Persistence is enabled by default. Set `PERSIST=false` in `.env` to disable loading and saving data. When disabled, the server starts without restoring saved data, and changes are not persisted across restarts.
+
+To clear saved data, stop the server and delete the `data` folder. The folder is ignored by Git. `nodemon.json` is configured to prevent `npm run dev` from restarting whenever the persistence file changes.
 
 ---
 
