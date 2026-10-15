@@ -63,6 +63,10 @@ body {
     cursor: not-allowed;
 }
 
+.end-session-button {
+    margin-bottom: 20px;
+}
+
 /* Command errors */
 
 .command-error {

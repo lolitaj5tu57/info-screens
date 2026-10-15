@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "sessions": [
+    {
+      "id": "353001d7-542d-4165-bc3d-68e3f1ce43e4",
+      "number": 1,
+      "status": "Finished",
+      "drivers": [
+        {
+          "name": "rset",
+          "carNumber": 1
+        },
+        {
+          "name": "est",
+          "carNumber": 2
+        },
+        {
+          "name": "ste",
+          "carNumber": 3
+        }
+      ],
+      "cars": [],
+      "laps": [],
+      "lastCrossingTime": {}
+    },
+    {
+      "id": "7b22fd0f-07b0-4c48-920d-b2c0db0e8cbd",
+      "number": 2,
+      "status": "Active",
+      "drivers": [
+        {
+          "name": "yyryy",
+          "carNumber": 1
+        },
+        {
+          "name": "drydy",
+          "carNumber": 2
+        },
+        {
+          "name": "drydry",
+          "carNumber": 3
+        }
+      ],
+      "cars": [],
+      "laps": [],
+      "lastCrossingTime": {}
+    },
+    {
+      "id": "6475732c-e2df-44eb-9a85-347661dee82b",
+      "number": 3,
+      "status": "Upcoming",
+      "drivers": [
+        {
+          "name": "tgrth",
+          "carNumber": 1
+        },
+        {
+          "name": "srthsth",
+          "carNumber": 2
+        },
+        {
+          "name": "hrthryh",
+          "carNumber": 3
+        }
+      ],
+      "cars": [],
+      "laps": [],
+      "lastCrossingTime": {}
+    },
+    {
+      "id": "c9c51f9b-d608-4487-8f83-2e94455de864",
+      "number": 4,
+      "status": "Upcoming",
+      "drivers": [
+        {
+          "name": "ryhjeryj",
+          "carNumber": 1
+        },
+        {
+          "name": "yeryhyr",
+          "carNumber": 2
+        },
+        {
+          "name": "yrhery",
+          "carNumber": 3
+        }
+      ],
+      "cars": [],
+      "laps": [],
+      "lastCrossingTime": {}
+    },
+    {
+      "id": "6b62b7e4-d0cf-4d45-ace1-ec40618a549a",
+      "number": 5,
+      "status": "Upcoming",
+      "drivers": [],
+      "cars": [],
+      "laps": [],
+      "lastCrossingTime": {}
+    },
+    {
+      "id": "d3a1084e-c5e1-4140-93f4-2c1cb3dae0c5",
+      "number": 6,
+      "status": "Upcoming",
+      "drivers": [],
+      "cars": [],
+      "laps": [],
+      "lastCrossingTime": {}
+    },
+    {
+      "id": "7f539b7a-61f4-46e6-afb7-02ab52eab690",
+      "number": 7,
+      "status": "Upcoming",
+      "drivers": [],
+      "cars": [],
+      "laps": [],
+      "lastCrossingTime": {}
+    },
+    {
+      "id": "335e5c12-0272-420b-ab73-f6f2035cdfcc",
+      "number": 8,
+      "status": "Upcoming",
+      "drivers": [],
+      "cars": [],
+      "laps": [],
+      "lastCrossingTime": {}
+    },
+    {
+      "id": "eea72b22-df55-4543-a6d9-f29f82e3b1d9",
+      "number": 9,
+      "status": "Upcoming",
+      "drivers": [],
+      "cars": [],
+      "laps": [],
+      "lastCrossingTime": {}
+    },
+    {
+      "id": "af719f58-af30-4020-93b7-dc3aec574c66",
+      "number": 10,
+      "status": "Upcoming",
+      "drivers": [],
+      "cars": [],
+      "laps": [],
+      "lastCrossingTime": {}
+    }
+  ],
+  "currentSessionId": "7b22fd0f-07b0-4c48-920d-b2c0db0e8cbd",
+  "sessionState": "Active",
+  "mode": "Finish",
+  "timer": 0,
+  "raceEndsAt": null
+}

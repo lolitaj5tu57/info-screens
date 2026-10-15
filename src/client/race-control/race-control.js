@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
         startButton.classList.add("race-control-button");
         const endSessionButton = document.createElement("button");
         endSessionButton.textContent = "End Session";
-        endSessionButton.classList.add("race-control-button");
+        endSessionButton.classList.add("race-control-button", "end-session-button");
         startButton.disabled = true;
         safeButton.disabled = true;
         hazardButton.disabled = true;
@@ -62,7 +62,9 @@ document.addEventListener("DOMContentLoaded", () => {
         );
         document.body.appendChild(container);
 
+        let currentSessionState = null;
         socket.on("race:state", ({ sessionState, mode }) => {
+            currentSessionState = sessionState;
             sessionStateElement.textContent = sessionState;
             raceModeElement.textContent = mode;
 
@@ -167,7 +169,9 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             driversContainer.textContent = "";
             if (upcomingSession !== null) {
-                startButton.disabled = upcomingSession.drivers.length === 0;
+                startButton.disabled = currentSessionState === null
+                    || currentSessionState === "Active"
+                    || upcomingSession.drivers.length === 0;
                 driversContainer.textContent = "";
                 for (const driver of upcomingSession.drivers) {
                     const driverElement = document.createElement("div");
