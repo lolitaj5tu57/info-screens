@@ -119,7 +119,6 @@ function persist(io) {
         return { success: true, disabled: true };
     }
     try {
-        //throw new Error("Test persistence failure");
         storage.saveState(persistence.createSnapshot(raceEndsAt));
         io.to("employees").emit("persistence:status", {
             success: true,
