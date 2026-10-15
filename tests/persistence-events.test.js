@@ -23,10 +23,23 @@ function loadEvents(persist) {
 function createFakeIo() {
     return {
         handlers: {},
+        emitted: [],
+
         on(event, handler) {
             this.handlers[event] = handler;
         },
-        emit() {},
+
+        emit(event, payload) {
+            this.emitted.push({ event, payload });
+        },
+
+        to(room) {
+            return {
+                emit: (event, payload) => {
+                    this.emitted.push({ room, event, payload });
+                },
+            };
+        },
     };
 }
 
@@ -35,6 +48,7 @@ function connect(io, role) {
         handshake: { auth: { role } },
         handlers: {},
         errors: [],
+        join() {},
         on(event, handler) {
             this.handlers[event] = handler;
         },
@@ -76,6 +90,12 @@ test("a successful command saves the state", () => {
     const snapshot = saveState.mock.calls[0].arguments[0];
     assert.strictEqual(snapshot.sessions.length, 1);
     assert.strictEqual(snapshot.currentSessionId, snapshot.sessions[0].id);
+
+    const status = io.emitted.find(
+        (event) => event.event === "persistence:status",
+    );
+    assert.ok(status);
+    assert.strictEqual(status.payload.success, true);
 });
 
 test("a failed command does not save the state", () => {
@@ -131,4 +151,52 @@ test("with PERSIST=false nothing is read or written", () => {
     assert.strictEqual(loadState.mock.callCount(), 0);
     assert.strictEqual(saveState.mock.callCount(), 0);
     assert.strictEqual(raceService.getSessions().length, 1);
+});
+
+test("a save failure reports an error without crashing", () => {
+    saveState.mock.mockImplementation(() => {
+        throw new Error("Simulated disk error");
+    });
+    const io = createFakeIo();
+
+    loadEvents("true").setupSocketEvents(io);
+    const receptionist = connect(io, "receptionist");
+    receptionist.handlers["session:create"]();
+    const status = io.emitted.find(
+        (event) => event.event === "persistence:status",
+    );
+
+    assert.ok(status);
+    assert.strictEqual(status.payload.success, false);
+    assert.match(
+        status.payload.message,
+        /Could not save race state: Simulated disk error/,
+    );
+    // The command still changes in-memory state.
+    assert.strictEqual(raceService.getSessions().length, 1);
+    assert.strictEqual(saveState.mock.callCount(), 1);
+});
+
+test("persistence status is sent only to the employees room", () => {
+    const io = createFakeIo();
+    loadEvents("true").setupSocketEvents(io);
+    const receptionist = connect(io, "receptionist");
+    receptionist.handlers["session:create"]();
+    const status = io.emitted.find(
+        (event) => event.event === "persistence:status",
+    );
+
+    assert.ok(status, "persistence status should be emitted");
+    assert.strictEqual(status.room, "employees");
+    assert.strictEqual(status.payload.success, true);
+
+    // Status must not be emitted as a global broadcast.
+    assert.strictEqual(
+        io.emitted.some(
+            (event) =>
+                event.event === "persistence:status" &&
+                !event.room,
+        ),
+        false,
+    );
 });

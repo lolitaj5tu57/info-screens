@@ -94,6 +94,7 @@ function connectReceptionist() {
         handshake: { auth: { role: "receptionist" } },
         handlers: {},
         errors: [],
+        join() {},
         on(event, handler) {
             this.handlers[event] = handler;
         },

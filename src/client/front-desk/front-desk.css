@@ -162,3 +162,41 @@ button:hover:not(:disabled) {
     color: #6c757d;
     font-size: 14px;
 }
+
+#persistence-status {
+    margin: 0 0 1rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+#persistence-status[data-status="success"] {
+    color: #166534;
+    background-color: #dcfce7;
+}
+
+#persistence-status[data-status="error"] {
+    color: #991b1b;
+    background-color: #fee2e2;
+}
+#persistence-status[data-status="waiting"] {
+    color: #4b5563;
+    background-color: #e5e7eb;
+}
+
+#retry-save {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 8px 14px;
+    border: 1px solid #1e6fd9;
+    border-radius: 8px;
+    background: #1e6fd9;
+    color: #fff;
+    cursor: pointer;
+    margin-bottom: 16px;
+}
+
+#retry-save:hover {
+    background: #185bb3;
+    border-color: #185bb3;
+}
