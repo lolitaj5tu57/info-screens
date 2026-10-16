@@ -22,10 +22,14 @@ if (process.env.NODE_ENV === 'production') {
     console.log('Running in development mode');
 }
 
+// Saving race data to disk is on unless PERSIST=false is set in .env.
+const PERSIST = process.env.PERSIST !== 'false';
+
 module.exports = {
     PORT,
     RECEPTIONIST_KEY,
     OBSERVER_KEY,
     SAFETY_KEY,
-    RACE_DURATION
+    RACE_DURATION,
+    PERSIST
 };
