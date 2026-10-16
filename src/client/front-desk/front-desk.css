@@ -179,6 +179,7 @@ button:hover:not(:disabled) {
     color: #991b1b;
     background-color: #fee2e2;
 }
+
 #persistence-status[data-status="waiting"] {
     color: #4b5563;
     background-color: #e5e7eb;
