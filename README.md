@@ -5,7 +5,7 @@
 ![Socket.IO](https://img.shields.io/badge/Real--time-Socket.IO-black)
 ![Status](https://img.shields.io/badge/Status-Completed-success)
 
-A real-time information and race-control system for Beachside Racetrack.
+Real-time information and race-control system for Beachside Racetrack.
 It provides employee interfaces for managing sessions and controlling
 races, plus public displays for spectators and race participants.
 Connected clients receive live updates through Socket.IO.
@@ -25,7 +25,7 @@ Connected clients receive live updates through Socket.IO.
     -   **Danger** --- red flag
     -   **Finish** --- chequered flag
 -   Record lap crossings and calculate lap times
--   Display fastest laps, leaderboard information, timer, and flag
+-   Display the fastest laps, leaderboard information, timer, and flag
     status
 -   Show information about the next race
 -   Provide a full-screen race-flags display
@@ -41,7 +41,7 @@ Connected clients receive live updates through Socket.IO.
 
 The following items are optional extensions beyond the core MVP requirements.
 
-* **Data persistence** — automatically save race and session data to data/state.json and restore it after a server restart.
+* **Data persistence** — automatically save race and session data to data/state.json and restore it after a server restarts.
 * **Front Desk persistence status** — display save status, report persistence errors, and provide a manual retry button when saving fails.
 * **Manual car selection** — allow the receptionist to choose a car for a driver instead of relying only on automatic assignment.
 * **Automated tests** — expand coverage for edge cases, race-state transitions, and real-time event handling.
@@ -184,7 +184,7 @@ current race state to connected clients.
 When the timer reaches zero or the Safety Official finishes the race,
 the race enters the finish state. Lap crossings can still be recorded
 during Finish mode. After the session has ended, further lap recordings
-must be rejected and the lap-line tracker should indicate that the
+must be rejected, and the lap-line tracker should indicate that the
 session is no longer active.
 
 The session-ending workflow prepares the system for the next session.
@@ -307,7 +307,7 @@ Service-level rejections—such as duplicate driver names, more than eight drive
 
 ---
 
-## ## 💾 Persistence
+## 💾 Persistence
 
 Race data is automatically saved to `data/state.json` after every successful command. On startup, the server restores saved sessions, drivers, laps, the current session, session state, and race mode.
 
@@ -351,7 +351,12 @@ tests/
 Run the test command configured in `package.json`;
 the exact command depends on the project's npm scripts.
 
-------------------------------------------------------------------------
+To run the tests, execute the following command:
+```bash
+npm test
+```
+
+---
 
 ## 🔐 Security
 
