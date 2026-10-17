@@ -75,6 +75,7 @@ package-lock.json Locked dependency versions
 .prettier*        Prettier configuration
 .stylelint*       Stylelint configuration
 .gitignore        Files excluded from Git
+.gitattributes    Git attributes configuration
 README.md         Project documentation
 ```
 
@@ -322,8 +323,8 @@ The Front Desk displays persistence status messages to help the receptionist ide
 - **Manual retry:** the **Retry Save** button appears after a save failure and allows the receptionist to request another save.
 - **Persistence disabled:** the interface indicates that persistence is disabled and hides the retry button.
 
+Persistence status notifications are restricted to the employee’s room and are not broadcast to public displays.
 Persistence is enabled by default. Set `PERSIST=false` in `.env` to disable loading and saving data. When disabled, the server starts without restoring saved data, and changes are not persisted across restarts.
-
 To clear saved data, stop the server and delete the `data` folder. The folder is ignored by Git. `nodemon.json` is configured to prevent `npm run dev` from restarting whenever the persistence file changes.
 
 ---
@@ -349,7 +350,6 @@ tests/
 ```
 
 Run the test command configured in `package.json`;
-the exact command depends on the project's npm scripts.
 
 To run the tests, execute the following command:
 ```bash
