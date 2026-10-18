@@ -156,3 +156,9 @@ button:hover:not(:disabled) {
 .empty {
     color: #6c757d;
 }
+
+.locked {
+    margin: 0;
+    color: #6c757d;
+    font-size: 14px;
+}

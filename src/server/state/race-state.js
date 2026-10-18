@@ -15,16 +15,12 @@ const raceState = {
     session: null,
     sessionState: null,
     mode: null,
-    timer: 0
-}
+    timer: 0,
+};
 
 const validSessionStateTransitions = {
-    [SESSION_STATES.UPCOMING]: [
-        SESSION_STATES.ACTIVE
-    ],
-    [SESSION_STATES.ACTIVE]: [
-        SESSION_STATES.FINISHED
-    ],
+    [SESSION_STATES.UPCOMING]: [SESSION_STATES.ACTIVE],
+    [SESSION_STATES.ACTIVE]: [SESSION_STATES.FINISHED],
 };
 
 const validRaceModeTransitions = {
@@ -42,7 +38,7 @@ const validRaceModeTransitions = {
         RACE_MODES.SAFE,
         RACE_MODES.HAZARD,
         RACE_MODES.FINISH,
-    ]
+    ],
 };
 
 function validateSessionTransition(fromState, toState) {
@@ -91,4 +87,4 @@ module.exports = {
     validateRaceModeTransition,
     changeRaceMode,
     changeSessionState,
-}
+};

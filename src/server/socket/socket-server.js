@@ -1,9 +1,9 @@
-const {Server} = require("socket.io");
-const { setupSocketEvents } = require('./events');
+const { Server } = require("socket.io");
+const { setupSocketEvents } = require("./events");
 const {
     authenticateReceptionist,
     authenticateObserver,
-    authenticateSafety
+    authenticateSafety,
 } = require("./authentication");
 
 function setupSocketServer(server) {
@@ -11,31 +11,31 @@ function setupSocketServer(server) {
     io.use(async (socket, next) => {
         const key = socket.handshake.auth.key;
         const role = socket.handshake.auth.role;
-        if (role === 'receptionist') {
+        if (role === "receptionist") {
             const authenticated = await authenticateReceptionist(key);
             if (authenticated) {
                 next();
             } else {
-                return next(new Error('Invalid key'));
+                return next(new Error("Invalid key"));
             }
-        } else if (role === 'observer') {
+        } else if (role === "observer") {
             const authenticated = await authenticateObserver(key);
             if (authenticated) {
                 next();
             } else {
-                return next(new Error('Invalid key'));
+                return next(new Error("Invalid key"));
             }
-        } else if (role === 'safety') {
+        } else if (role === "safety") {
             const authenticated = await authenticateSafety(key);
             if (authenticated) {
                 next();
             } else {
-                return next(new Error('Invalid key'));
+                return next(new Error("Invalid key"));
             }
-        } else if (role === 'display') {
+        } else if (role === "display") {
             next();
-       } else {
-            return next(new Error('Invalid role'));
+        } else {
+            return next(new Error("Invalid role"));
         }
     });
     setupSocketEvents(io);
@@ -43,5 +43,5 @@ function setupSocketServer(server) {
 }
 
 module.exports = {
-    setupSocketServer
-}
+    setupSocketServer,
+};

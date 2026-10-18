@@ -1,12 +1,12 @@
-const { RECEPTIONIST_KEY } = require('../config/config');
-const { OBSERVER_KEY  } = require('../config/config');
-const { SAFETY_KEY } = require('../config/config');
+const { RECEPTIONIST_KEY } = require("../config/config");
+const { OBSERVER_KEY } = require("../config/config");
+const { SAFETY_KEY } = require("../config/config");
 
 async function authenticate(providedKey, expectedKey) {
     if (providedKey === expectedKey) {
         return true;
     } else {
-        await new Promise(resolve => setTimeout(resolve, 500));
+        await new Promise((resolve) => setTimeout(resolve, 500));
         return false;
     }
 }
@@ -24,5 +24,5 @@ async function authenticateSafety(providedKey) {
 module.exports = {
     authenticateReceptionist,
     authenticateObserver,
-    authenticateSafety
+    authenticateSafety,
 };
