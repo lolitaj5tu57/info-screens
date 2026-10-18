@@ -10,55 +10,55 @@ It provides employee interfaces for managing sessions and controlling
 races, plus public displays for spectators and race participants.
 Connected clients receive live updates through Socket.IO.
 
-------------------------------------------------------------------------
+---
 
 ## 🚀 Features
 
--   Create and remove race sessions
--   Manage drivers in upcoming sessions
--   Assign cars to drivers
--   Support up to 8 drivers per session
--   Run races with different development and production durations
--   Control race modes:
-    -   **Safe** --- green flag
-    -   **Hazard** --- yellow flag
-    -   **Danger** --- red flag
-    -   **Finish** --- chequered flag
--   Record lap crossings and calculate lap times
--   Display the fastest laps, leaderboard information, timer, and flag
-    status
--   Show information about the next race
--   Provide a full-screen race-flags display
--   Authenticate employee interfaces with separate access keys
--   Update connected interfaces in real time without polling
--   Validation and error handling
--   The interfaces are reachable by devices on other networks
--   Each interface is designed for a specific device
+- Create and remove race sessions
+- Manage drivers in upcoming sessions
+- Assign cars to drivers
+- Support up to 8 drivers per session
+- Run races with different development and production durations
+- Control race modes:
+    - **Safe** --- green flag
+    - **Hazard** --- yellow flag
+    - **Danger** --- red flag
+    - **Finish** --- chequered flag
+- Record lap crossings and calculate lap times
+- Display the fastest laps, leaderboard information, timer, and flag
+  status
+- Show information about the next race
+- Provide a full-screen race-flags display
+- Authenticate employee interfaces with separate access keys
+- Update connected interfaces in real time without polling
+- Validation and error handling
+- The interfaces are reachable by devices on other networks
+- Each interface is designed for a specific device
 
-------------------------------------------------------------------------
+---
 
 ## ✨ Additional Features and Extra Tasks
 
 The following items are optional extensions beyond the core MVP requirements.
 
-* **Data persistence** — automatically save race and session data to data/state.json and restore it after a server restarts.
-* **Front Desk persistence status** — display save status, report persistence errors, and provide a manual retry button when saving fails.
-* **Manual car selection** — allow the receptionist to choose a car for a driver instead of relying only on automatic assignment.
-* **Automated tests** — expand coverage for edge cases, race-state transitions, and real-time event handling.
+- **Data persistence** — automatically save race and session data to data/state.json and restore it after a server restarts.
+- **Front Desk persistence status** — display save status, report persistence errors, and provide a manual retry button when saving fails.
+- **Manual car selection** — allow the receptionist to choose a car for a driver instead of relying only on automatic assignment.
+- **Automated tests** — expand coverage for edge cases, race-state transitions, and real-time event handling.
 
-------------------------------------------------------------------------
+---
 
 ## 🛠 Technologies
 
--   Node.js
--   JavaScript
--   Express / HTTP routing
--   Socket.IO
--   HTML
--   CSS
--   Automated tests
+- Node.js
+- JavaScript
+- Express / HTTP routing
+- Socket.IO
+- HTML
+- CSS
+- Automated tests
 
-------------------------------------------------------------------------
+---
 
 ## 🏗 Project Structure
 
@@ -79,19 +79,19 @@ package-lock.json Locked dependency versions
 README.md         Project documentation
 ```
 
-------------------------------------------------------------------------
+---
 
 ## ⚙️ Setup
 
 ### Prerequisites
 
--   Install Node.js and npm.
--   Clone or download the repository.
--   Open a terminal in the project root directory.
+- Install Node.js and npm.
+- Clone or download the repository.
+- Open a terminal in the project root directory.
 
 ### Install Dependencies
 
-``` bash
+```bash
 npm install
 ```
 
@@ -100,7 +100,7 @@ npm install
 Create a `.env` file in the project root using `.env.example` as a
 template.
 
-``` env
+```env
 RECEPTIONIST_KEY=replace_with_a_receptionist_key
 OBSERVER_KEY=replace_with_an_observer_key
 SAFETY_KEY=replace_with_a_safety_official_key
@@ -111,13 +111,13 @@ Replace the example values with your own secrets. Do not commit `.env`
 or real access keys to version control. The server should not start if
 required employee access keys are missing.
 
-------------------------------------------------------------------------
+---
 
 ## ▶️ Run the Application
 
 ### Development
 
-``` bash
+```bash
 npm run dev
 ```
 
@@ -125,7 +125,7 @@ Development mode uses a 1-minute race duration for quicker testing.
 
 ### Production
 
-``` bash
+```bash
 npm start
 ```
 
@@ -134,7 +134,7 @@ Production mode uses a 10-minute race duration.
 > Run these commands from the project root. Confirm the available
 > scripts in `package.json` if your local configuration differs.
 
-------------------------------------------------------------------------
+---
 
 ## 🖥️ Application Interfaces
 
@@ -144,18 +144,18 @@ interfaces.
 ### Employee Interfaces
 
 | Route               | Purpose                                                                                                                   | Access                       |
-|---------------------|---------------------------------------------------------------------------------------------------------------------------|------------------------------|
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
 | `/front-desk`       | Create and manage upcoming sessions and drivers, <br/>view persistence status and errors, and retry failed saves manually | Receptionist access key      |
 | `/race-control`     | Start and control a race, change race modes, and end a session                                                            | Safety Official access key   |
 | `/lap-line-tracker` | Record laps when cars cross the lap line                                                                                  | Lap-line Observer access key |
 
-Each employee interface uses its own access key. Authentication takes place before the real-time connection is established. 
+Each employee interface uses its own access key. Authentication takes place before the real-time connection is established.
 Invalid keys produce an error, and the server delays its response to an incorrect key.
 
 ### Public Displays
 
 | Route             | Purpose                                                                       |
-|-------------------|-------------------------------------------------------------------------------|
+| ----------------- | ----------------------------------------------------------------------------- |
 | `/leader-board`   | Show standings, fastest laps, current lap information, timer, and flag status |
 | `/next-race`      | Show drivers and information for the next session                             |
 | `/race-countdown` | Display the race countdown                                                    |
@@ -163,14 +163,14 @@ Invalid keys produce an error, and the server delays its response to an incorrec
 
 Public displays do not require employee access keys. They include a full-screen control.
 
-------------------------------------------------------------------------
+---
 
 ## 🏎️ Race Modes and Session Lifecycle
 
 ### Race Modes
 
 | Mode   | Flag      | Meaning                 |
-|--------|-----------|-------------------------|
+| ------ | --------- | ----------------------- |
 | Safe   | Green     | Normal racing           |
 | Hazard | Yellow    | Drive slowly            |
 | Danger | Red       | Stop driving            |
@@ -191,7 +191,7 @@ session is no longer active.
 The session-ending workflow prepares the system for the next session.
 Available actions depend on the current race state.
 
-------------------------------------------------------------------------
+---
 
 ## 🔄 Real-Time Communication
 
@@ -208,12 +208,12 @@ Available actions depend on the current race state.
 
 Socket.IO automatically attempts to reconnect when the server becomes temporarily unavailable, for example, during a server restart.
 
-* **Prevent duplicate initialization:** Client interfaces are initialized only once after the first successful connection, preventing duplicate panels and event listeners after reconnection.
-* **Preserve event listeners:** Existing Socket.IO event listeners continue to work after the connection is restored.
-* **Handle connection errors:** Temporary connection failures should not be reported as invalid access keys. Authentication errors are handled separately from network or server availability errors.
-* **Support authentication retries:** When the server rejects an access key, the interface displays an error and allows the user to try again.
+- **Prevent duplicate initialization:** Client interfaces are initialized only once after the first successful connection, preventing duplicate panels and event listeners after reconnection.
+- **Preserve event listeners:** Existing Socket.IO event listeners continue to work after the connection is restored.
+- **Handle connection errors:** Temporary connection failures should not be reported as invalid access keys. Authentication errors are handled separately from network or server availability errors.
+- **Support authentication retries:** When the server rejects an access key, the interface displays an error and allows the user to try again.
 
-------------------------------------------------------------------------
+---
 
 ## 🔌 Real-time API (Socket.IO)
 
@@ -229,13 +229,13 @@ const key = prompt("Enter your access key:");
 const socket = io({
     auth: {
         role: "observer",
-        key
-    }
+        key,
+    },
 });
 ```
 
 | Role           | Interface                                           | Key required             |
-|----------------|-----------------------------------------------------|--------------------------|
+| -------------- | --------------------------------------------------- | ------------------------ |
 | `receptionist` | Front Desk                                          | Yes — `RECEPTIONIST_KEY` |
 | `safety`       | Race Control                                        | Yes — `SAFETY_KEY`       |
 | `observer`     | Lap-line Tracker                                    | Yes — `OBSERVER_KEY`     |
@@ -248,7 +248,7 @@ After a successful connection, the server sends the current state to the connect
 ### Client → Server Commands
 
 | Event              | Sent by                                 | Payload                               |
-|--------------------|-----------------------------------------|---------------------------------------|
+| ------------------ | --------------------------------------- | ------------------------------------- |
 | `session:create`   | Receptionist                            | None                                  |
 | `session:remove`   | Receptionist                            | `{ sessionId }`                       |
 | `driver:add`       | Receptionist                            | `{ sessionId, name, carNumber? }`     |
@@ -260,13 +260,13 @@ After a successful connection, the server sends the current state to the connect
 | `race:end-session` | Safety Official                         | None                                  |
 | `lap:record`       | Lap-line Observer                       | `{ carNumber }`                       |
 
-Commands are authorized according to the socket role. Unauthorized commands handled by the standard command registration function are rejected with `command:error`. 
+Commands are authorized according to the socket role. Unauthorized commands handled by the standard command registration function are rejected with `command:error`.
 The `persistence:save` event uses separate authorization logic and silently ignores requests from unauthorized roles.
 
 ### Server → Client Updates
 
 | Event                | Sent to             | Payload                                                                                                                   |
-|----------------------|---------------------|---------------------------------------------------------------------------------------------------------------------------|
+| -------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `sessions:update`    | All clients         | `{ sessions: [Session] }` — upcoming sessions in order                                                                    |
 | `race:state`         | All clients         | `{ sessionState, mode }`                                                                                                  |
 | `timer:update`       | All clients         | `{ remaining }` — milliseconds remaining, from the server-authoritative timer                                             |
@@ -278,17 +278,17 @@ The `persistence:save` event uses separate authorization logic and silently igno
 
 ```js
 Session = {
-  id: string,
-  number: number,
-  status: "Upcoming" | "Active" | "Finished",
-  drivers: [{ name: string, carNumber: number }],
+    id: string,
+    number: number,
+    status: "Upcoming" | "Active" | "Finished",
+    drivers: [{ name: string, carNumber: number }],
 };
 
 LeaderboardRow = {
-  carNumber: number,
-  driverName: string,
-  fastestLap: number | null, // milliseconds; null until a lap is completed
-  currentLap: number,        // 0 means the car has not crossed the lap line
+    carNumber: number,
+    driverName: string,
+    fastestLap: number | null, // milliseconds; null until a lap is completed
+    currentLap: number, // 0 means the car has not crossed the lap line
 };
 ```
 
@@ -319,7 +319,7 @@ If a race was running before a restart, the timer resumes based on the stored ra
 The Front Desk displays persistence status messages to help the receptionist identify whether race data was saved successfully.
 
 - **Successful save:** displays a confirmation message.
-- **Failed save:** displays the actual error message and a notification.
+- **Failed save:** displays an error message and a notification.
 - **Manual retry:** the **Retry Save** button appears after a save failure and allows the receptionist to request another save.
 - **Persistence disabled:** the interface indicates that persistence is disabled and hides the retry button.
 
@@ -333,7 +333,7 @@ To clear saved data, stop the server and delete the `data` folder. The folder is
 
 The repository includes tests:
 
-``` text
+```text
 tests/
 ├── car-selection.test.js
 ├── car-service.test.js
@@ -352,6 +352,7 @@ tests/
 Run the test command configured in `package.json`;
 
 To run the tests, execute the following command:
+
 ```bash
 npm test
 ```
@@ -360,11 +361,11 @@ npm test
 
 ## 🔐 Security
 
--   Keep employee access keys in environment variables.
--   Use separate keys for the receptionist, lap-line observer, and
-    safety official.
--   Never commit real credentials to the repository.
--   Validate employee authentication before allowing protected real-time
-    actions.
--   Apply a delay when an access key is incorrect.
--   Do not expose employee-only actions to public display clients.
+- Keep employee access keys in environment variables.
+- Use separate keys for the receptionist, lap-line observer, and
+  safety official.
+- Never commit real credentials to the repository.
+- Validate employee authentication before allowing protected real-time
+  actions.
+- Apply a delay when an access key is incorrect.
+- Do not expose employee-only actions to public display clients.
