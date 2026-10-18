@@ -6,7 +6,7 @@ export function setupFullscreenButton(buttonId) {
         return;
     }
 
-    button.addEventListener('click', () => {
+    button.addEventListener("click", () => {
         if (document.documentElement.requestFullscreen) {
             document.documentElement.requestFullscreen();
         }

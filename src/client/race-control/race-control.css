@@ -20,7 +20,7 @@ body {
     padding: 30px;
     background-color: white;
     border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 15px rgb(0 0 0 / 15%);
     text-align: center;
 }
 
@@ -108,7 +108,7 @@ body {
 
 /* Mobile layout */
 
-@media (max-width: 480px) {
+@media (width <= 480px) {
     body {
         align-items: flex-start;
         padding: 12px;
