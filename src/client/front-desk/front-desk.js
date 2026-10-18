@@ -257,8 +257,10 @@ authenticate("receptionist", (connectedSocket) => {
     });
 
     socket.on("persistence:status", ({ success, message, disabled }) => {
-        if (disabled) {
-            persistenceStatusElement.textContent = "Persistence is disabled";
+        if (success === null) {
+            persistenceStatusElement.textContent = disabled
+                ? "Persistence is disabled"
+                : "Waiting for save status";
             persistenceStatusElement.dataset.status = "waiting";
             persistenceStatusElement.hidden = false;
             retrySaveButton.hidden = true;
@@ -267,7 +269,7 @@ authenticate("receptionist", (connectedSocket) => {
         persistenceStatusElement.textContent = message;
         persistenceStatusElement.dataset.status = success ? "success" : "error";
         persistenceStatusElement.hidden = false;
-        retrySaveButton.hidden = success;
+        retrySaveButton.hidden = success || disabled;
         if (!success) {
             showError(message);
         }

@@ -151,7 +151,7 @@ function persist(io) {
         console.error(`Could not save race state: ${error.message}`);
         lastPersistenceStatus = {
             success: false,
-            message: `Could not save race state: ${error.message}`,
+            message: "Failed to save race data. Please try again.",
         };
     }
     // Save the result separately, including failures

@@ -234,7 +234,7 @@ test("a save failure reports an error without crashing", () => {
     assert.strictEqual(status.payload.success, false);
     assert.match(
         status.payload.message,
-        /Could not save race state: Simulated disk error/,
+        /Failed to save race data. Please try again./,
     );
 
     // The command still changes in-memory state.
@@ -260,9 +260,7 @@ test("persistence status is sent only to the employees room", () => {
     // Status must not be emitted as a global broadcast.
     assert.strictEqual(
         io.emitted.some(
-            (event) =>
-                event.event === "persistence:status" &&
-                !event.room,
+            (event) => event.event === "persistence:status" && !event.room,
         ),
         false,
     );
