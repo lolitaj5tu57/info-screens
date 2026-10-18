@@ -32,7 +32,10 @@ document.addEventListener("DOMContentLoaded", () => {
         startButton.classList.add("race-control-button");
         const endSessionButton = document.createElement("button");
         endSessionButton.textContent = "End Session";
-        endSessionButton.classList.add("race-control-button", "end-session-button");
+        endSessionButton.classList.add(
+            "race-control-button",
+            "end-session-button",
+        );
         startButton.disabled = true;
         safeButton.disabled = true;
         hazardButton.disabled = true;
@@ -58,7 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
             errorElement,
             controlsGrid,
             endSessionButton,
-            driversContainer
+            driversContainer,
         );
         document.body.appendChild(container);
 
@@ -68,8 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
             sessionStateElement.textContent = sessionState;
             raceModeElement.textContent = mode;
 
-            const isFinishing =
-                sessionState === "Active" && mode === "Finish";
+            const isFinishing = sessionState === "Active" && mode === "Finish";
 
             controlsGrid.style.display = isFinishing ? "none" : "grid";
 
@@ -127,7 +129,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         startButton.addEventListener("click", () => {
             socket.emit("race:start");
-        })
+        });
 
         socket.on("timer:update", ({ remaining }) => {
             timerElement.textContent = formatTime(remaining);
@@ -135,25 +137,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
         safeButton.addEventListener("click", () => {
             socket.emit("race:mode", { mode: "Safe" });
-        })
+        });
 
         hazardButton.addEventListener("click", () => {
             socket.emit("race:mode", { mode: "Hazard" });
-        })
+        });
 
         dangerButton.addEventListener("click", () => {
             socket.emit("race:mode", { mode: "Danger" });
-        })
+        });
 
         finishButton.addEventListener("click", () => {
             socket.emit("race:mode", { mode: "Finish" });
-
-        })
+        });
 
         endSessionButton.addEventListener("click", () => {
             socket.emit("race:end-session");
-
-        })
+        });
 
         socket.on("command:error", ({ message }) => {
             errorElement.textContent = message;
@@ -169,14 +169,14 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             driversContainer.textContent = "";
             if (upcomingSession !== null) {
-                startButton.disabled = currentSessionState === null
-                    || currentSessionState === "Active"
-                    || upcomingSession.drivers.length === 0;
+                startButton.disabled =
+                    currentSessionState === null ||
+                    currentSessionState === "Active" ||
+                    upcomingSession.drivers.length === 0;
                 driversContainer.textContent = "";
                 for (const driver of upcomingSession.drivers) {
                     const driverElement = document.createElement("div");
-                    driverElement.textContent =
-                        `${driver.name} — Car ${driver.carNumber}`;
+                    driverElement.textContent = `${driver.name} — Car ${driver.carNumber}`;
                     driversContainer.appendChild(driverElement);
                 }
             } else {

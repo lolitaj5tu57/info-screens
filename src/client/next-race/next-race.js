@@ -1,5 +1,5 @@
 import { connectSocket } from "../shared/socket.js";
-import { setupFullscreenButton } from '../shared/fullscreen.js';
+import { setupFullscreenButton } from "../shared/fullscreen.js";
 
 const socket = connectSocket("display", undefined);
 
@@ -19,20 +19,14 @@ document.addEventListener("DOMContentLoaded", () => {
     fullscreenButton.classList.add("fullscreen-button");
     fullscreenButton.id = "fullscreen-button";
 
-    container.append(
-        title,
-        driversContainer,
-        paddockMessage,
-        fullscreenButton,
-
-    );
+    container.append(title, driversContainer, paddockMessage, fullscreenButton);
     document.body.appendChild(container);
 
     setupFullscreenButton(fullscreenButton.id);
 
     socket.on("sessions:update", ({ sessions }) => {
         let upcomingSession = null;
-        for(const session of sessions) {
+        for (const session of sessions) {
             if (session.status === "Upcoming") {
                 upcomingSession = session;
                 break;
@@ -50,7 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    socket.on("race:state", ({ sessionState}) => {
+    socket.on("race:state", ({ sessionState }) => {
         if (sessionState === "Finished") {
             paddockMessage.hidden = false;
         } else {

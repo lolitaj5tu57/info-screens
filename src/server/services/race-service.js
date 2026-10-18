@@ -4,7 +4,7 @@ const {
     SESSION_STATES,
     RACE_MODES,
     changeSessionState,
-    changeRaceMode
+    changeRaceMode,
 } = require("../state/race-state");
 const sessions = [];
 
@@ -19,9 +19,7 @@ function createSession() {
 }
 
 function removeSession(sessionId) {
-    const index = sessions.findIndex(
-        session => session.id === sessionId
-    );
+    const index = sessions.findIndex((session) => session.id === sessionId);
     if (index === -1 || raceState.session?.id === sessionId) {
         return false;
     }
@@ -37,7 +35,7 @@ function setCurrentSession() {
         raceState.session = sessions[0];
     } else {
         const currentIndex = sessions.findIndex(
-            session => session.id === raceState.session.id
+            (session) => session.id === raceState.session.id,
         );
         if (currentIndex === -1 || currentIndex + 1 >= sessions.length) {
             return false;
@@ -105,12 +103,12 @@ function changeMode(toMode) {
 
 function getSessions() {
     return sessions.filter(
-        session => session.status !== SESSION_STATES.FINISHED
+        (session) => session.status !== SESSION_STATES.FINISHED,
     );
 }
 
 function getSession(sessionId) {
-    return sessions.find(session => session.id === sessionId);
+    return sessions.find((session) => session.id === sessionId);
 }
 
 function getCurrentSession() {
@@ -128,7 +126,7 @@ function exportSessions() {
 function restoreSessions(savedSessions, currentSessionId) {
     sessions.splice(0, sessions.length, ...savedSessions);
     raceState.session =
-        sessions.find(session => session.id === currentSessionId) || null;
+        sessions.find((session) => session.id === currentSessionId) || null;
 }
 
 module.exports = {
@@ -145,4 +143,4 @@ module.exports = {
     resetSessions,
     exportSessions,
     restoreSessions,
-}
+};
