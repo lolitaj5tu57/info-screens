@@ -224,12 +224,12 @@ function setupSocketEvents(io) {
         const role = socket.handshake.auth.role;
         if (["receptionist", "observer", "safety"].includes(role)) {
             socket.join("employees");
+            socket.emit("persistence:status", lastPersistenceStatus);
         }
         socket.emit("race:state", raceStatePayload());
         socket.emit("sessions:update", sessionsPayload());
         socket.emit("timer:update", { remaining: raceState.timer });
         socket.emit("leaderboard:update", leaderboardPayload());
-        socket.emit("persistence:status", lastPersistenceStatus);
 
         socket.on("persistence:save", () => {
             if (!["receptionist", "observer", "safety"].includes(role)) {

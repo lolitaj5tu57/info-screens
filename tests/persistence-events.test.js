@@ -292,3 +292,15 @@ test("the receptionist receives the saved persistence status on connection", () 
     assert.ok(receivedStatus);
     assert.deepStrictEqual(receivedStatus.payload, previousStatus);
 });
+
+test("a display does not receive the persistence status on connection", () => {
+    const io = createFakeIo();
+    loadEvents("true").setupSocketEvents(io);
+
+    const display = connect(io, "display");
+
+    assert.strictEqual(
+        display.emitted.some((event) => event.event === "persistence:status"),
+        false,
+    );
+});
