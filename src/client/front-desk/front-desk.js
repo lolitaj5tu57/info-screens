@@ -7,6 +7,19 @@ const sessionsElement = document.getElementById("sessions");
 const errorElement = document.getElementById("error");
 const addSessionButton = document.getElementById("add-session");
 
+const retrySaveButton = document.createElement("button");
+retrySaveButton.textContent = "Retry Save";
+retrySaveButton.id = "retry-save";
+retrySaveButton.hidden = true;
+sessionsElement.before(retrySaveButton);
+
+const persistenceStatusElement = document.createElement("p");
+persistenceStatusElement.id = "persistence-status";
+persistenceStatusElement.setAttribute("role", "status");
+persistenceStatusElement.dataset.status = "waiting";
+persistenceStatusElement.textContent = "Waiting for update";
+sessionsElement.before(persistenceStatusElement);
+
 let socket = null;
 let sessions = [];
 let errorTimer = null;
@@ -208,6 +221,10 @@ function render() {
 authenticate("receptionist", (connectedSocket) => {
     socket = connectedSocket;
 
+    retrySaveButton.addEventListener("click", () => {
+        socket.emit("persistence:save");
+    });
+
     addSessionButton.addEventListener("click", () => {
         socket.emit("session:create");
     });
@@ -223,5 +240,24 @@ authenticate("receptionist", (connectedSocket) => {
 
     socket.on("command:error", ({ message }) => {
         showError(message);
+    });
+
+    socket.on("persistence:status", ({ success, message, disabled }) => {
+        if (success === null) {
+            persistenceStatusElement.textContent = disabled
+                ? "Persistence is disabled"
+                : "Waiting for save status";
+            persistenceStatusElement.dataset.status = "waiting";
+            persistenceStatusElement.hidden = false;
+            retrySaveButton.hidden = true;
+            return;
+        }
+        persistenceStatusElement.textContent = message;
+        persistenceStatusElement.dataset.status = success ? "success" : "error";
+        persistenceStatusElement.hidden = false;
+        retrySaveButton.hidden = success || disabled;
+        if (!success) {
+            showError(message);
+        }
     });
 });

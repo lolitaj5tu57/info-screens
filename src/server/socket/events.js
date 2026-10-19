@@ -6,6 +6,11 @@ const { raceState, RACE_MODES } = require("../state/race-state");
 const { PERSIST } = require("../config/config");
 const storage = require("../storage/storage-service");
 const persistence = require("../storage/persistence");
+const path = require("node:path");
+const PERSISTENCE_STATUS_FILE = path.join(
+    __dirname,
+    "../../../data/persistence-status.json",
+);
 
 const COMMAND_ROLES = {
     "session:create": "receptionist",
@@ -23,6 +28,23 @@ let timerInterval = null;
 // When the running race timer reaches zero, as a timestamp. Saved to disk so
 // the countdown can continue after a restart.
 let raceEndsAt = null;
+
+function loadPersistenceStatus() {
+    if (!PERSIST) {
+        return {
+            success: true,
+            disabled: true,
+            message: "Persistence is disabled",
+        };
+    }
+    return (
+        storage.loadState(PERSISTENCE_STATUS_FILE) || {
+            success: null,
+            message: "No previous save status available",
+        }
+    );
+}
+let lastPersistenceStatus = loadPersistenceStatus();
 
 function toSessionPayload(session) {
     return {
@@ -109,15 +131,37 @@ function stopTimer() {
     raceEndsAt = null;
 }
 
-function persist() {
+function persist(io) {
     if (!PERSIST) {
-        return;
+        lastPersistenceStatus = {
+            success: true,
+            disabled: true,
+            message: "Persistence is disabled",
+        };
+        io.to("employees").emit("persistence:status", lastPersistenceStatus);
+        return lastPersistenceStatus;
     }
     try {
         storage.saveState(persistence.createSnapshot(raceEndsAt));
+        lastPersistenceStatus = {
+            success: true,
+            message: "Race data saved successfully",
+        };
     } catch (error) {
         console.error(`Could not save race state: ${error.message}`);
+        lastPersistenceStatus = {
+            success: false,
+            message: "Failed to save race data. Please try again.",
+        };
     }
+    // Save the result separately, including failures
+    try {
+        storage.saveState(lastPersistenceStatus, PERSISTENCE_STATUS_FILE);
+    } catch (error) {
+        console.error(`Could not save persistence status: ${error.message}`);
+    }
+    io.to("employees").emit("persistence:status", lastPersistenceStatus);
+    return lastPersistenceStatus;
 }
 
 function startRaceTimer(io, duration) {
@@ -128,7 +172,7 @@ function startRaceTimer(io, duration) {
             timerInterval = null;
             raceEndsAt = null;
             broadcastRaceState(io);
-            persist();
+            persist(io);
         }
     }, duration);
     raceEndsAt = Date.now() + raceState.timer;
@@ -154,7 +198,7 @@ function restoreSavedState(io) {
     console.log("Restored saved race state");
 }
 
-function register(socket, event, handler) {
+function register(socket, event, handler, io) {
     socket.on(event, (payload) => {
         if (socket.handshake.auth.role !== COMMAND_ROLES[event]) {
             socket.emit("command:error", {
@@ -169,7 +213,7 @@ function register(socket, event, handler) {
             socket.emit("command:error", { message: error.message });
             return;
         }
-        persist();
+        persist(io);
     });
 }
 
@@ -177,30 +221,61 @@ function setupSocketEvents(io) {
     restoreSavedState(io);
 
     io.on("connection", (socket) => {
+        const role = socket.handshake.auth.role;
+        if (["receptionist", "observer", "safety"].includes(role)) {
+            socket.join("employees");
+            socket.emit("persistence:status", lastPersistenceStatus);
+        }
         socket.emit("race:state", raceStatePayload());
         socket.emit("sessions:update", sessionsPayload());
         socket.emit("timer:update", { remaining: raceState.timer });
         socket.emit("leaderboard:update", leaderboardPayload());
 
-        register(socket, "session:create", () => {
-            raceService.createSession();
-            broadcastRaceState(io);
-            broadcastSessions(io);
-            broadcastLeaderboard(io);
-        });
-
-        register(socket, "session:remove", ({ sessionId }) => {
-            if (!raceService.removeSession(sessionId)) {
-                throw new Error(`No session found with id ${sessionId}`);
+        socket.on("persistence:save", () => {
+            if (!["receptionist", "observer", "safety"].includes(role)) {
+                return;
             }
-            broadcastSessions(io);
+            persist(io);
         });
 
-        register(socket, "driver:add", ({ sessionId, name, carNumber }) => {
-            driverService.addDriver(requireSession(sessionId), name, carNumber);
-            broadcastSessions(io);
-            broadcastLeaderboard(io);
-        });
+        register(
+            socket,
+            "session:create",
+            () => {
+                raceService.createSession();
+                broadcastRaceState(io);
+                broadcastSessions(io);
+                broadcastLeaderboard(io);
+            },
+            io,
+        );
+
+        register(
+            socket,
+            "session:remove",
+            ({ sessionId }) => {
+                if (!raceService.removeSession(sessionId)) {
+                    throw new Error(`No session found with id ${sessionId}`);
+                }
+                broadcastSessions(io);
+            },
+            io,
+        );
+
+        register(
+            socket,
+            "driver:add",
+            ({ sessionId, name, carNumber }) => {
+                driverService.addDriver(
+                    requireSession(sessionId),
+                    name,
+                    carNumber,
+                );
+                broadcastSessions(io);
+                broadcastLeaderboard(io);
+            },
+            io,
+        );
 
         register(
             socket,
@@ -214,51 +289,77 @@ function setupSocketEvents(io) {
                 broadcastSessions(io);
                 broadcastLeaderboard(io);
             },
+            io,
         );
 
-        register(socket, "driver:remove", ({ sessionId, name }) => {
-            driverService.removeDriver(requireSession(sessionId), name);
-            broadcastSessions(io);
-            broadcastLeaderboard(io);
-        });
+        register(
+            socket,
+            "driver:remove",
+            ({ sessionId, name }) => {
+                driverService.removeDriver(requireSession(sessionId), name);
+                broadcastSessions(io);
+                broadcastLeaderboard(io);
+            },
+            io,
+        );
 
-        register(socket, "race:start", () => {
-            if (!raceService.startSession()) {
-                throw new Error("The race could not be started");
-            }
+        register(
+            socket,
+            "race:start",
+            () => {
+                if (!raceService.startSession()) {
+                    throw new Error("The race could not be started");
+                }
 
-            startRaceTimer(io);
+                startRaceTimer(io);
 
-            broadcastRaceState(io);
-            broadcastSessions(io);
-            broadcastLeaderboard(io);
-        });
+                broadcastRaceState(io);
+                broadcastSessions(io);
+                broadcastLeaderboard(io);
+            },
+            io,
+        );
 
-        register(socket, "race:mode", ({ mode }) => {
-            if (!raceService.changeMode(mode)) {
-                throw new Error(`Cannot change race mode to ${mode}`);
-            }
-            if (mode === RACE_MODES.FINISH) {
+        register(
+            socket,
+            "race:mode",
+            ({ mode }) => {
+                if (!raceService.changeMode(mode)) {
+                    throw new Error(`Cannot change race mode to ${mode}`);
+                }
+                if (mode === RACE_MODES.FINISH) {
+                    stopTimer();
+                }
+                broadcastRaceState(io);
+            },
+            io,
+        );
+
+        register(
+            socket,
+            "race:end-session",
+            () => {
+                if (!raceService.endSession()) {
+                    throw new Error(
+                        "The session can only be ended once the race is in Finish mode",
+                    );
+                }
                 stopTimer();
-            }
-            broadcastRaceState(io);
-        });
+                broadcastRaceState(io);
+                broadcastSessions(io);
+            },
+            io,
+        );
 
-        register(socket, "race:end-session", () => {
-            if (!raceService.endSession()) {
-                throw new Error(
-                    "The session can only be ended once the race is in Finish mode",
-                );
-            }
-            stopTimer();
-            broadcastRaceState(io);
-            broadcastSessions(io);
-        });
-
-        register(socket, "lap:record", ({ carNumber }) => {
-            lapService.recordCrossing(requireCurrentSession(), carNumber);
-            broadcastLeaderboard(io);
-        });
+        register(
+            socket,
+            "lap:record",
+            ({ carNumber }) => {
+                lapService.recordCrossing(requireCurrentSession(), carNumber);
+                broadcastLeaderboard(io);
+            },
+            io,
+        );
     });
 }
 
