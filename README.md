@@ -134,6 +134,44 @@ Production mode uses a 10-minute race duration.
 > Run these commands from the project root. Confirm the available
 > scripts in `package.json` if your local configuration differs.
 
+### Open the interfaces on other devices (ngrok)
+
+The server listens on port 3000 on all network interfaces. On the same Wi-Fi,
+other devices can already open `http://<your-computer-ip>:3000/leader-board`.
+To reach the interfaces from any network (for example a phone on mobile data),
+expose the server with [ngrok](https://ngrok.com):
+
+1. Install ngrok and connect your free account (one time):
+
+    ```bash
+    brew install ngrok
+    ngrok config add-authtoken <your-token>
+    ```
+
+2. Start the server, then start the tunnel in a second terminal:
+
+    ```bash
+    npm start
+    ngrok http 3000
+    ```
+
+3. ngrok prints a public address, for example
+   `https://ab12-34-56.ngrok-free.dev`. Add the route to it on any device:
+
+    | Interface        | Address                                              |
+    | ---------------- | ---------------------------------------------------- |
+    | Front Desk       | `https://ab12-34-56.ngrok-free.dev/front-desk`       |
+    | Race Control     | `https://ab12-34-56.ngrok-free.dev/race-control`     |
+    | Lap-line Tracker | `https://ab12-34-56.ngrok-free.dev/lap-line-tracker` |
+    | Leader Board     | `https://ab12-34-56.ngrok-free.dev/leader-board`     |
+    | Next Race        | `https://ab12-34-56.ngrok-free.dev/next-race`        |
+    | Race Countdown   | `https://ab12-34-56.ngrok-free.dev/race-countdown`   |
+    | Race Flags       | `https://ab12-34-56.ngrok-free.dev/race-flags`       |
+
+On the free plan, ngrok shows a "You are about to visit…" page the first time
+each browser opens the address. Select **Visit Site** to continue. The real-time
+connection uses the same address, so no other setup is needed.
+
 ---
 
 ## 🖥️ Application Interfaces
