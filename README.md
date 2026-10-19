@@ -134,6 +134,44 @@ Production mode uses a 10-minute race duration.
 > Run these commands from the project root. Confirm the available
 > scripts in `package.json` if your local configuration differs.
 
+### Open the interfaces on other devices (ngrok)
+
+The server listens on port 3000 on all network interfaces. On the same Wi-Fi,
+other devices can already open `http://<your-computer-ip>:3000/leader-board`.
+To reach the interfaces from any network (for example a phone on mobile data),
+expose the server with [ngrok](https://ngrok.com):
+
+1. Install ngrok and connect your free account (one time):
+
+    ```bash
+    brew install ngrok
+    ngrok config add-authtoken <your-token>
+    ```
+
+2. Start the server, then start the tunnel in a second terminal:
+
+    ```bash
+    npm start
+    ngrok http 3000
+    ```
+
+3. ngrok prints a public address, for example
+   `https://ab12-34-56.ngrok-free.dev`. Add the route to it on any device:
+
+    | Interface        | Address                                              |
+    | ---------------- | ---------------------------------------------------- |
+    | Front Desk       | `https://ab12-34-56.ngrok-free.dev/front-desk`       |
+    | Race Control     | `https://ab12-34-56.ngrok-free.dev/race-control`     |
+    | Lap-line Tracker | `https://ab12-34-56.ngrok-free.dev/lap-line-tracker` |
+    | Leader Board     | `https://ab12-34-56.ngrok-free.dev/leader-board`     |
+    | Next Race        | `https://ab12-34-56.ngrok-free.dev/next-race`        |
+    | Race Countdown   | `https://ab12-34-56.ngrok-free.dev/race-countdown`   |
+    | Race Flags       | `https://ab12-34-56.ngrok-free.dev/race-flags`       |
+
+On the free plan, ngrok shows a "You are about to visit…" page the first time
+each browser opens the address. Select **Visit Site** to continue. The real-time
+connection uses the same address, so no other setup is needed.
+
 ---
 
 ## 🖥️ Application Interfaces
@@ -162,6 +200,51 @@ Invalid keys produce an error, and the server delays its response to an incorrec
 | `/race-flags`     | Display the current race flag in full screen                                  |
 
 Public displays do not require employee access keys. They include a full-screen control.
+
+---
+
+## 📖 User Guide
+
+One race from start to finish. Employee screens ask for their access key from
+`.env` first; public displays have a **Full screen** button.
+
+**1. Set up sessions (Front Desk).** Press **Add race session**, then add
+drivers by name. Pick a car or leave **Any car**. Up to 8 drivers per session,
+names must be unique. Drivers can be renamed or removed until the race starts.
+
+![Front Desk](docs/user-guide/01-front-desk.png)
+
+**2. Drivers check Next Race.** It lists the next session's drivers and their
+cars.
+
+![Next Race](docs/user-guide/02-next-race.png)
+
+**3. Start and control the race (Race Control).** **Start Race** sets the flag
+to Safe and starts the timer. During the race, switch between **Safe**,
+**Hazard** and **Danger**; the Race Flags screens turn green, yellow or red.
+
+| Race Control                                                                          | Race Flags                                         |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| <img src="docs/user-guide/04-race-control-racing.png" alt="Race Control" width="240"> | ![Hazard flag](docs/user-guide/10-flag-hazard.png) |
+
+**4. Record laps (Lap-line Tracker).** Tap a car each time it crosses the line.
+The first tap starts lap 1.
+
+![Lap-line Tracker](docs/user-guide/05-lap-line-tracker.png)
+
+**5. Follow the race (Leader Board).** Cars sorted by fastest lap, with the
+current lap, time left and flag. Race Countdown shows the time left.
+
+![Leader Board](docs/user-guide/06-leader-board.png)
+
+**6. Finish and end the session.** Press **Finish**, or the timer reaches zero:
+the flags turn chequered and Race Control shows **End Session**. When the cars
+are back, press it: the flag turns red, Next Race tells the next drivers to
+proceed to the paddock, and Race Control is ready for the next start.
+
+| Race Control in Finish                                                                          | Next Race after the session                            |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| <img src="docs/user-guide/11-race-control-finish.png" alt="Race Control in Finish" width="240"> | ![Next Race](docs/user-guide/13-next-race-paddock.png) |
 
 ---
 
