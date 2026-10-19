@@ -37,7 +37,7 @@ function showError(message) {
     }, 4000);
 }
 
-function createDriverRow(session, driver, locked) {
+function createDriverRow(session, driver) {
     const row = document.createElement("li");
     row.className = "driver";
 
@@ -71,10 +71,7 @@ function createDriverRow(session, driver, locked) {
         });
     });
 
-    row.append(car, name);
-    if (!locked) {
-        row.append(rename, remove);
-    }
+    row.append(car, name, rename, remove);
     return row;
 }
 
@@ -119,10 +116,6 @@ function createCarSelect(session) {
 }
 
 function createSessionCard(session) {
-    // A race that has started is shown read-only: its drivers are already on
-    // the track. The server refuses these changes as well.
-    const locked = session.status !== "Upcoming";
-
     const card = document.createElement("section");
     card.className = "session";
 
@@ -142,23 +135,12 @@ function createSessionCard(session) {
         socket.emit("session:remove", { sessionId: session.id });
     });
 
-    header.append(title, status);
-    if (!locked) {
-        header.append(removeSession);
-    }
+    header.append(title, status, removeSession);
 
     const drivers = document.createElement("ul");
     drivers.className = "drivers";
     for (const driver of session.drivers) {
-        drivers.append(createDriverRow(session, driver, locked));
-    }
-
-    if (locked) {
-        const note = document.createElement("p");
-        note.className = "locked";
-        note.textContent = "Race started, drivers can no longer be changed.";
-        card.append(header, drivers, note);
-        return card;
+        drivers.append(createDriverRow(session, driver));
     }
 
     const form = document.createElement("form");
@@ -248,7 +230,11 @@ authenticate("receptionist", (connectedSocket) => {
     });
 
     socket.on("sessions:update", (payload) => {
-        sessions = payload.sessions;
+        // A session leaves the front desk once its race has started; only
+        // upcoming sessions can still be set up.
+        sessions = payload.sessions.filter(
+            (session) => session.status === "Upcoming",
+        );
         render();
     });
 
