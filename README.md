@@ -203,6 +203,51 @@ Public displays do not require employee access keys. They include a full-screen 
 
 ---
 
+## 📖 User Guide
+
+One race from start to finish. Employee screens ask for their access key from
+`.env` first; public displays have a **Full screen** button.
+
+**1. Set up sessions (Front Desk).** Press **Add race session**, then add
+drivers by name. Pick a car or leave **Any car**. Up to 8 drivers per session,
+names must be unique. Drivers can be renamed or removed until the race starts.
+
+![Front Desk](docs/user-guide/01-front-desk.png)
+
+**2. Drivers check Next Race.** It lists the next session's drivers and their
+cars.
+
+![Next Race](docs/user-guide/02-next-race.png)
+
+**3. Start and control the race (Race Control).** **Start Race** sets the flag
+to Safe and starts the timer. During the race, switch between **Safe**,
+**Hazard** and **Danger**; the Race Flags screens turn green, yellow or red.
+
+| Race Control                                                                          | Race Flags                                         |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| <img src="docs/user-guide/04-race-control-racing.png" alt="Race Control" width="240"> | ![Hazard flag](docs/user-guide/10-flag-hazard.png) |
+
+**4. Record laps (Lap-line Tracker).** Tap a car each time it crosses the line.
+The first tap starts lap 1.
+
+![Lap-line Tracker](docs/user-guide/05-lap-line-tracker.png)
+
+**5. Follow the race (Leader Board).** Cars sorted by fastest lap, with the
+current lap, time left and flag. Race Countdown shows the time left.
+
+![Leader Board](docs/user-guide/06-leader-board.png)
+
+**6. Finish and end the session.** Press **Finish**, or the timer reaches zero:
+the flags turn chequered and Race Control shows **End Session**. When the cars
+are back, press it: the flag turns red, Next Race tells the next drivers to
+proceed to the paddock, and Race Control is ready for the next start.
+
+| Race Control in Finish                                                                          | Next Race after the session                            |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| <img src="docs/user-guide/11-race-control-finish.png" alt="Race Control in Finish" width="240"> | ![Next Race](docs/user-guide/13-next-race-paddock.png) |
+
+---
+
 ## 🏎️ Race Modes and Session Lifecycle
 
 ### Race Modes
