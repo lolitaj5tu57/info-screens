@@ -13,6 +13,8 @@ document.addEventListener("DOMContentLoaded", () => {
         timerElement.classList.add("timer");
         const errorElement = document.createElement("div");
         errorElement.classList.add("command-error");
+        const controlsGrid = document.createElement("div");
+        controlsGrid.classList.add("controls-grid");
         const safeButton = document.createElement("button");
         safeButton.textContent = "Safe";
         safeButton.classList.add("race-control-button");
@@ -30,34 +32,51 @@ document.addEventListener("DOMContentLoaded", () => {
         startButton.classList.add("race-control-button");
         const endSessionButton = document.createElement("button");
         endSessionButton.textContent = "End Session";
-        endSessionButton.classList.add("race-control-button");
+        endSessionButton.classList.add(
+            "race-control-button",
+            "end-session-button",
+        );
         startButton.disabled = true;
         safeButton.disabled = true;
         hazardButton.disabled = true;
         dangerButton.disabled = true;
         finishButton.disabled = true;
         endSessionButton.disabled = true;
+        endSessionButton.style.display = "none";
         const driversContainer = document.createElement("div");
         driversContainer.classList.add("drivers");
 
-        container.append(
-            sessionStateElement,
-            raceModeElement,
-            timerElement,
+        controlsGrid.append(
             safeButton,
             hazardButton,
             dangerButton,
             finishButton,
             startButton,
-            endSessionButton,
+        );
+
+        container.append(
+            sessionStateElement,
+            raceModeElement,
+            timerElement,
             errorElement,
-            driversContainer
+            controlsGrid,
+            endSessionButton,
+            driversContainer,
         );
         document.body.appendChild(container);
 
+        let currentSessionState = null;
         socket.on("race:state", ({ sessionState, mode }) => {
+            currentSessionState = sessionState;
             sessionStateElement.textContent = sessionState;
             raceModeElement.textContent = mode;
+
+            const isFinishing = sessionState === "Active" && mode === "Finish";
+
+            controlsGrid.style.display = isFinishing ? "none" : "grid";
+
+            endSessionButton.style.display = isFinishing ? "block" : "none";
+            endSessionButton.disabled = !isFinishing;
 
             if (sessionState === "Upcoming") {
                 startButton.disabled = false;
@@ -65,12 +84,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 hazardButton.disabled = true;
                 dangerButton.disabled = true;
                 finishButton.disabled = true;
-                endSessionButton.disabled = true;
             }
 
             if (sessionState === "Active") {
                 startButton.disabled = true;
-                endSessionButton.disabled = true;
 
                 if (mode === "Safe") {
                     safeButton.disabled = true;
@@ -92,15 +109,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     dangerButton.disabled = true;
                     finishButton.disabled = false;
                 }
-            }
 
-            if (mode === "Finish") {
-                startButton.disabled = true;
-                safeButton.disabled = true;
-                hazardButton.disabled = true;
-                dangerButton.disabled = true;
-                finishButton.disabled = true;
-                endSessionButton.disabled = false;
+                if (mode === "Finish") {
+                    safeButton.disabled = true;
+                    hazardButton.disabled = true;
+                    dangerButton.disabled = true;
+                    finishButton.disabled = true;
+                }
             }
 
             if (sessionState === "Finished") {
@@ -109,13 +124,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 hazardButton.disabled = true;
                 dangerButton.disabled = true;
                 finishButton.disabled = true;
-                endSessionButton.disabled = true;
             }
         });
 
         startButton.addEventListener("click", () => {
             socket.emit("race:start");
-        })
+        });
 
         socket.on("timer:update", ({ remaining }) => {
             timerElement.textContent = formatTime(remaining);
@@ -123,25 +137,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
         safeButton.addEventListener("click", () => {
             socket.emit("race:mode", { mode: "Safe" });
-        })
+        });
 
         hazardButton.addEventListener("click", () => {
             socket.emit("race:mode", { mode: "Hazard" });
-        })
+        });
 
         dangerButton.addEventListener("click", () => {
             socket.emit("race:mode", { mode: "Danger" });
-        })
+        });
 
         finishButton.addEventListener("click", () => {
             socket.emit("race:mode", { mode: "Finish" });
-
-        })
+        });
 
         endSessionButton.addEventListener("click", () => {
             socket.emit("race:end-session");
-
-        })
+        });
 
         socket.on("command:error", ({ message }) => {
             errorElement.textContent = message;
@@ -155,16 +167,21 @@ document.addEventListener("DOMContentLoaded", () => {
                     break;
                 }
             }
+            driversContainer.textContent = "";
             if (upcomingSession !== null) {
+                startButton.disabled =
+                    currentSessionState === null ||
+                    currentSessionState === "Active" ||
+                    upcomingSession.drivers.length === 0;
                 driversContainer.textContent = "";
                 for (const driver of upcomingSession.drivers) {
                     const driverElement = document.createElement("div");
-                    driverElement.textContent =
-                        `${driver.name} — Car ${driver.carNumber}`;
+                    driverElement.textContent = `${driver.name} — Car ${driver.carNumber}`;
                     driversContainer.appendChild(driverElement);
                 }
             } else {
-                driversContainer.textContent = "";
+                driversContainer.textContent = "No upcoming races.";
+                startButton.disabled = true;
             }
         });
     });

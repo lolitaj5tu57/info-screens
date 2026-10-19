@@ -20,28 +20,16 @@ test("creates a session and makes it the current upcoming session", () => {
     const session = raceService.createSession();
     assert.ok(session);
     assert.strictEqual(raceState.session, session);
-    assert.strictEqual(
-        raceState.sessionState,
-        SESSION_STATES.UPCOMING
-    );
+    assert.strictEqual(raceState.sessionState, SESSION_STATES.UPCOMING);
 });
 
 test("starts the current upcoming session", () => {
     const session = raceService.createSession();
     const result = raceService.startSession();
     assert.strictEqual(result, true);
-    assert.strictEqual(
-        raceState.sessionState,
-        SESSION_STATES.ACTIVE
-    );
-    assert.strictEqual(
-        raceState.mode,
-        RACE_MODES.SAFE
-    );
-    assert.strictEqual(
-        session.status,
-        SESSION_STATES.ACTIVE
-    );
+    assert.strictEqual(raceState.sessionState, SESSION_STATES.ACTIVE);
+    assert.strictEqual(raceState.mode, RACE_MODES.SAFE);
+    assert.strictEqual(session.status, SESSION_STATES.ACTIVE);
 });
 
 test("finishes the current active session", () => {
@@ -144,7 +132,7 @@ test("returns a session by id", () => {
 });
 
 test("returns undefined for an unknown session id", () => {
-    const result = raceService.getSession("unknown-id")
+    const result = raceService.getSession("unknown-id");
     assert.strictEqual(result, undefined);
 });
 
@@ -235,7 +223,7 @@ test("returns sessions in queue order", () => {
     assert.deepStrictEqual(sessions, [
         firstSession,
         secondSession,
-        thirdSession
+        thirdSession,
     ]);
 });
 

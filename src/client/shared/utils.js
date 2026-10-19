@@ -2,12 +2,12 @@
 // Returns '--:--' when there's no duration yet.
 export function formatTime(ms) {
     if (ms === null || ms === undefined) {
-        return '--:--';
+        return "--:--";
     }
     const totalSeconds = Math.floor(ms / 1000);
     const minutes = Math.floor(totalSeconds / 60);
     const seconds = totalSeconds % 60;
-    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
 // Formats a duration in milliseconds as M:SS.mmm, used for lap times,
@@ -16,11 +16,11 @@ export function formatTime(ms) {
 // never looks like the fastest time on the leaderboard.
 export function formatLapTime(ms) {
     if (ms === null || ms === undefined) {
-        return '--:--.---';
+        return "--:--.---";
     }
     const totalSeconds = Math.floor(ms / 1000);
     const minutes = Math.floor(totalSeconds / 60);
     const seconds = totalSeconds % 60;
     const milliseconds = ms % 1000;
-    return `${minutes}:${String(seconds).padStart(2, '0')}.${String(milliseconds).padStart(3, '0')}`;
+    return `${minutes}:${String(seconds).padStart(2, "0")}.${String(milliseconds).padStart(3, "0")}`;
 }

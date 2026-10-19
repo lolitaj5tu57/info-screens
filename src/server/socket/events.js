@@ -363,6 +363,11 @@ function setupSocketEvents(io) {
     });
 }
 
+function cleanup() {
+    stopTimer();
+}
+
 module.exports = {
     setupSocketEvents,
+    cleanup,
 };
